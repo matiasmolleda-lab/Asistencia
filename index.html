@@ -1,0 +1,3216 @@
+<!DOCTYPE html>
+<!-- saved from url=(0061)file:///C:/Users/Gerardo/Downloads/Libro_asistencia_v3_5.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Libro de Asistencia Escolar · DGCyE</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, serif; background: #f5f0e8; color: #1a1a2e; }
+  button { font-family: Georgia, serif; cursor: pointer; }
+  input, select, textarea { font-family: Georgia, serif; font-size: 14px; padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; background: #fafafa; outline: none; box-sizing: border-box; width: 100%; }
+  textarea { resize: vertical; min-height: 80px; }
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+
+  #pantalla-seleccion { min-height:100vh; background:#1a1a2e; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:36px; padding:24px; }
+  .sel-titulo { text-align:center; color:#f5f0e8; }
+  .sel-subtitulo { font-size:11px; letter-spacing:4px; color:#888; margin-bottom:10px; font-family:monospace; }
+  .sel-h1 { font-size:28px; font-weight:bold; margin-bottom:6px; }
+  .sel-sub { font-size:14px; color:#aaa; }
+  .sel-botones { display:flex; gap:20px; flex-wrap:wrap; justify-content:center; }
+  .btn-escuela { background:transparent; border-radius:16px; padding:30px 48px; color:#f5f0e8; text-align:center; min-width:200px; transition:background 0.2s; border-width:2px; border-style:solid; }
+  .btn-escuela .ico { font-size:40px; margin-bottom:10px; }
+  .btn-escuela .nombre { font-size:22px; font-weight:bold; margin-bottom:4px; }
+  .btn-escuela .turno { font-size:12px; color:#ccc; letter-spacing:2px; }
+  .btn-escuela .ngrados { font-size:11px; color:#aaa; margin-top:6px; }
+
+  #pantalla-main { display:none; }
+
+  header { background:#1a1a2e; color:#f5f0e8; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:100; box-shadow:0 2px 16px rgba(0,0,0,0.3); flex-wrap:wrap; gap:10px; }
+  .header-izq .lbl { font-size:11px; letter-spacing:2px; color:#aaa; margin-bottom:4px; font-family:monospace; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .badge-escuela { color:#fff; border-radius:10px; padding:2px 10px; font-size:10px; font-weight:bold; letter-spacing:1px; }
+  .btn-cambiar { background:none; border:1px solid #555; border-radius:5px; color:#aaa; font-size:10px; padding:2px 8px; font-family:monospace; }
+  .header-izq h1 { font-size:20px; font-weight:bold; color:#f5f0e8; }
+  .header-der { display:flex; gap:8px; flex-wrap:wrap; }
+
+  #stats-bar { background:#1a1a2e; padding:10px 24px 14px; display:flex; gap:28px; flex-wrap:wrap; }
+  .stat-item { text-align:center; }
+  .stat-val { font-size:24px; font-weight:bold; line-height:1; }
+  .stat-lbl { font-size:10px; color:#aaa; letter-spacing:1px; margin-top:2px; }
+
+  #contenido { padding:18px 24px; }
+  .leyenda { background:#fff; border:1px solid #ddd; border-radius:8px; padding:8px 14px; margin-bottom:14px; display:flex; gap:20px; flex-wrap:wrap; align-items:center; font-size:12px; }
+  .leyenda-ref { color:#999; margin-left:auto; font-style:italic; font-size:11px; }
+  .filtros { display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap; align-items:center; }
+  .filtros input, .filtros select { width:auto; }
+  #filtro-buscar { width:220px; }
+  #filtro-grado { width:180px; }
+
+  #panel-alertas { margin-bottom:16px; display:none; }
+  .alerta-banner { background:#fdecea; border:1px solid #c0392b; border-left:5px solid #c0392b; border-radius:8px; padding:12px 16px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+  .alerta-banner-nombre { font-weight:bold; font-size:14px; }
+  .alerta-banner-detalle { font-size:12px; color:#555; margin-top:2px; }
+
+  #panel-estadisticas { background:#fff; border:1px solid #ddd; border-radius:10px; padding:16px 18px; margin-bottom:16px; display:none; }
+  .est-titulo { font-size:13px; font-weight:bold; color:#555; letter-spacing:1px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+  .est-config { display:flex; align-items:center; gap:8px; font-size:13px; color:#555; font-weight:normal; }
+  .est-config input { width:70px; padding:4px 8px; font-size:13px; }
+  .est-franjas { display:flex; gap:10px; flex-wrap:wrap; }
+  .est-franja { flex:1; min-width:100px; border-radius:8px; padding:10px 12px; text-align:center; border-top:3px solid; }
+  .est-franja-val { font-size:24px; font-weight:bold; line-height:1; }
+  .est-franja-lbl { font-size:11px; color:#777; margin-top:3px; }
+
+  #tabla-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 2px 12px rgba(0,0,0,0.07); font-size:14px; }
+  thead tr { background:#1a1a2e; color:#f5f0e8; }
+  thead th { padding:11px 14px; text-align:left; font-size:10px; letter-spacing:2px; }
+  tbody tr { border-bottom:1px solid #eee; }
+  tbody tr:hover { background:#f0eada !important; }
+  tbody td { padding:11px 14px; }
+  .badge-estado { padding:3px 10px; border-radius:20px; font-size:11px; font-weight:bold; border-width:1px; border-style:solid; white-space:nowrap; }
+  .acciones { display:flex; gap:5px; flex-wrap:wrap; }
+  #empty-state { text-align:center; padding:60px 20px; color:#aaa; font-size:15px; background:#fff; border-radius:12px; border:1px dashed #ddd; }
+
+  .btn { color:#fff; border:none; border-radius:6px; padding:9px 16px; font-size:13px; font-weight:bold; letter-spacing:0.5px; }
+  .btn:disabled { background:#ccc !important; cursor:not-allowed; }
+  .btn-mini { color:#fff; border:none; border-radius:4px; padding:6px 10px; font-size:12px; cursor:pointer; -webkit-tap-highlight-color: rgba(0,0,0,0.2); touch-action: manipulation; }
+
+  @media (max-width: 600px) {
+    .btn-mini { padding:8px 12px; font-size:13px; }
+    .acciones { gap:6px; }
+    tbody td { padding:10px 8px; }
+  }
+
+  .overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); display:flex; align-items:center; justify-content:center; z-index:200; padding:16px; }
+  .overlay-box { background:#fff; border-radius:12px; padding:24px; width:100%; max-width:520px; box-shadow:0 8px 40px rgba(0,0,0,0.25); border-top:4px solid #c0392b; max-height:90vh; overflow-y:auto; display:flex; flex-direction:column; gap:14px; }
+  .overlay-header { display:flex; align-items:center; justify-content:space-between; }
+  .overlay-header h2 { font-size:17px; }
+  .btn-cerrar { background:none; border:none; font-size:24px; color:#bbb; line-height:1; padding:0; }
+  .campo label { font-size:11px; letter-spacing:1px; color:#888; display:block; margin-bottom:3px; }
+  .fila-fecha { display:flex; gap:10px; }
+  .fila-fecha .campo { flex:1; }
+  .preview-ok { background:#eafaf1; border:1px solid #27ae60; color:#27ae60; border-radius:6px; padding:8px 12px; font-size:13px; font-weight:bold; }
+  .preview-err { background:#fdecea; border:1px solid #e74c3c; color:#c0392b; border-radius:6px; padding:8px 12px; font-size:13px; font-weight:bold; }
+  .actores-grid { display:flex; gap:8px; flex-wrap:wrap; }
+  .btn-actor { padding:6px 12px; border-radius:20px; font-size:12px; font-weight:bold; border-width:2px; border-style:solid; }
+
+  .tabs { display:flex; border-bottom:2px solid #eee; flex-wrap:wrap; }
+  .tab-btn { background:none; border:none; padding:8px 14px; font-size:13px; border-bottom:3px solid transparent; color:#888; margin-bottom:-2px; }
+  .tab-btn.activo { border-bottom-color:#c0392b; color:#c0392b; font-weight:bold; }
+
+  .lista-items { display:flex; flex-direction:column; gap:7px; max-height:270px; overflow-y:auto; }
+  .item-fila { background:#fafafa; border:1px solid #eee; border-radius:6px; padding:9px 12px; display:flex; align-items:flex-start; gap:10px; border-left-width:4px; border-left-style:solid; }
+  .item-fila-contenido { flex:1; }
+  .btn-del-item { background:none; border:none; color:#ccc; font-size:16px; line-height:1; flex-shrink:0; }
+
+  .mini-stats { display:flex; gap:10px; flex-wrap:wrap; }
+  .mini-stat { background:#fafafa; border-radius:8px; padding:10px 18px; text-align:center; min-width:100px; border-width:1px; border-style:solid; border-top-width:3px; }
+  .mini-stat-val { font-size:24px; font-weight:bold; }
+  .mini-stat-lbl { font-size:10px; color:#888; letter-spacing:1px; }
+
+  /* EVOLUCIÓN */
+  .evol-tabla { display:flex; flex-direction:column; gap:0; margin-top:8px; }
+  .evol-header { display:grid; grid-template-columns:100px 80px 80px 1fr 60px; gap:6px; padding:6px 4px; font-size:10px; font-weight:bold; color:#888; letter-spacing:1px; border-bottom:2px solid #eee; }
+  .evol-row { display:grid; grid-template-columns:100px 80px 80px 1fr 60px; gap:6px; padding:8px 4px; font-size:13px; border-bottom:1px solid #f5f5f5; align-items:center; }
+
+  /* MENÚ DESPLEGABLE */
+  .menu-item { display:block; width:100%; background:none; border:none; color:#f5f0e8; padding:9px 16px; text-align:left; font-size:13px; font-family:Georgia,serif; cursor:pointer; transition:background 0.15s; }
+  .menu-item:hover { background:#2c3e50; }
+
+  @media (max-width: 600px) {
+    #menu-desplegable { position:fixed !important; top:auto !important; bottom:0 !important; right:0 !important; left:0 !important; max-width:100vw !important; max-height:85vh; overflow-y:auto; border-radius:16px 16px 0 0 !important; padding-bottom:16px; }
+    .menu-item { padding:12px 16px; font-size:15px; }
+    header { padding:10px 12px; }
+    .header-der { gap:6px; }
+    .btn { padding:7px 10px; font-size:12px; }
+  }
+
+  /* COLUMNAS ORDENABLES */
+  thead th { cursor:default; }
+  thead th[onclick] { cursor:pointer; user-select:none; }
+  thead th[onclick]:hover { background:#2c3e50; }
+  .ord-icono { font-size:10px; margin-left:4px; opacity:0.7; }
+
+  /* AUTOCOMPLETE */
+  .ac-item { padding:8px 12px; cursor:pointer; font-size:13px; border-bottom:1px solid #f5f5f5; }
+  .ac-item:hover { background:#f5f0e8; }
+  .ac-match { font-weight:bold; color:#c0392b; }
+
+  #toast { position:fixed; bottom:24px; right:24px; background:#1a1a2e; color:#f5f0e8; padding:12px 20px; border-radius:8px; box-shadow:0 4px 20px rgba(0,0,0,0.25); font-size:14px; z-index:999; border-left-width:4px; border-left-style:solid; display:none; }
+
+  @media print {
+    body > *:not(#print-area) { display:none !important; }
+    #print-area { display:block !important; }
+    .pagina-notas { padding:6mm 10mm; font-family:Georgia, serif; }
+    .nota-compacta { margin-bottom:1px; }
+    .informe-print { padding:8mm 12mm; font-family:Georgia, serif; font-size:9pt; } .informe-print table { font-size:8pt; } @page { margin:0; size:A4; }
+    @page { margin:0; size:A4; }
+  }
+  #print-area { display:none; }
+  .pagina-notas { font-family:Georgia, serif; max-width:720px; margin:20px auto; padding:20px; }
+  .nota-compacta { border:1px solid #ccc; border-radius:4px; padding:8px 12px; margin-bottom:1px; font-size:11px; }
+</style>
+</head>
+<body>
+
+<div id="pantalla-seleccion">
+  <div class="sel-titulo">
+    <div class="sel-subtitulo">DGCyE · REGISTRO DE AUSENTISMO</div>
+    <div class="sel-h1">📋 Libro de Asistencia</div>
+    <div class="sel-sub">Seleccioná la escuela para continuar</div>
+  </div>
+  <div class="sel-botones" id="botones-escuela"><button class="btn-escuela" style="border-color: rgb(142, 68, 173);"><div class="ico">🏫</div><div class="nombre">EP N° 91</div><div class="turno">TURNO TARDE</div><div class="ngrados">18 grados</div></button><button class="btn-escuela" style="border-color: rgb(41, 128, 185); background: transparent;"><div class="ico">🏫</div><div class="nombre">EP N° 76</div><div class="turno">TURNO MAÑANA</div><div class="ngrados">6 grados</div></button></div>
+</div>
+
+<div id="pantalla-main">
+  <header id="header">
+    <div class="header-izq">
+      <div class="lbl">DGCyE · AUSENTISMO <span class="badge-escuela" id="badge-escuela"></span> <button class="btn-cambiar" onclick="cambiarEscuela()">CAMBIAR</button></div>
+      <h1>📋 Libro de Asistencia Escolar</h1>
+    </div>
+    <div class="header-der">
+      <button class="btn" style="background:#c0392b" onclick="abrirAusencia(null)">+ Registrar Ausencia</button>
+      <button class="btn" style="background:#2c3e50" onclick="abrirModalAlumno()">+ Alumno/a</button>
+
+      <!-- MENÚ DESPLEGABLE -->
+      <div style="position:relative" id="menu-container">
+        <button class="btn" style="background:#1a1a2e;padding:9px 14px" onclick="toggleMenu()">☰ Menú ▾</button>
+        <div id="menu-desplegable" style="display:none;position:absolute;right:0;top:100%;margin-top:4px;background:#1a1a2e;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.4);z-index:500;min-width:240px;max-width:95vw;overflow:hidden">
+          <div style="font-size:10px;color:#888;padding:8px 14px 4px;letter-spacing:2px">REGISTROS</div>
+          <button class="menu-item" onclick="abrirDiasSinClases();toggleMenu()">📵 Días sin clases</button>
+          <div style="font-size:10px;color:#888;padding:8px 14px 4px;letter-spacing:2px;border-top:1px solid #2c3e50">INFORMES</div>
+          <button class="menu-item" onclick="imprimirReporteInstitucional();toggleMenu()">📊 Reporte institucional</button>
+          <button class="menu-item" onclick="imprimirInformeCurso(false);toggleMenu()">📋 Informe del grado</button>
+          <button class="menu-item" onclick="imprimirInformeCurso(true);toggleMenu()">📋 Todos los grados</button>
+          <div style="font-size:10px;color:#888;padding:8px 14px 4px;letter-spacing:2px;border-top:1px solid #2c3e50">INTERVENCIONES</div>
+          <button class="menu-item" onclick="abrirIntervencionGrupal();toggleMenu()">👥 Intervención grupal</button>
+          <div style="font-size:10px;color:#888;padding:8px 14px 4px;letter-spacing:2px;border-top:1px solid #2c3e50">ANÁLISIS</div>
+          <button class="menu-item" onclick="abrirEvolucionGrados();toggleMenu()">📈 Evolución por grado</button>
+          <button class="menu-item" onclick="abrirComparativo();toggleMenu()">📊 Comparar grados</button>
+          <button class="menu-item" onclick="abrirComparativoSecciones();toggleMenu()">📊 Comparar secciones</button>
+          <div style="font-size:10px;color:#888;padding:8px 14px 4px;letter-spacing:2px;border-top:1px solid #2c3e50">DATOS</div>
+          <button class="menu-item" onclick="exportarDatos();toggleMenu()">⬇ Exportar copia</button>
+          <label class="menu-item" style="cursor:pointer;display:block">⬆ Importar copia<input type="file" id="input-importar" accept=".json" style="display:none" onchange="importarDatos(event);toggleMenu()"></label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="stats-bar">
+    <div class="stat-item"><div class="stat-val" id="stat-total" style="color:#f5f0e8">0</div><div class="stat-lbl">ALUMNOS/AS</div></div>
+    <div class="stat-item"><div class="stat-val" id="stat-adv" style="color:#f39c12">0</div><div class="stat-lbl">EN ADVERTENCIA</div></div>
+    <div class="stat-item"><div class="stat-val" id="stat-crit" style="color:#e74c3c">0</div><div class="stat-lbl">ESTADO CRÍTICO</div></div>
+  </div>
+
+  <div id="contenido">
+    <div class="leyenda">
+      <span style="font-weight:bold;color:#555">UMBRAL DGCyE:</span>
+      <span>🟡 Advertencia: <b>≥10</b> inasistencias</span>
+      <span>🔴 Crítico: <b>≥20</b> inasistencias</span>
+      <span class="leyenda-ref">Res. 1057/14 · Res. 736/12 DGCyE</span>
+    </div>
+    <div style="margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <label style="font-size:11px;font-weight:bold;color:#555;letter-spacing:1px">GRADO:</label>
+      <select id="filtro-grado-top" onchange="sincronizarGrado(this.value)" style="width:160px;padding:6px 10px;font-size:13px;border-radius:6px;border:1px solid #ddd">
+        <option value="todos">Todos los grados</option>
+      </select>
+    </div>
+    <div id="panel-alertas">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <div style="font-size:12px;font-weight:bold;color:#c0392b;letter-spacing:1px">🚨 REQUIEREN INTERVENCIÓN — superan el 20% de inasistencias</div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button id="alertas-btn-contraer" onclick="contraerAlertas()" title="Contraer" style="background:none;border:1px solid #e74c3c;border-radius:5px;color:#c0392b;padding:2px 8px;font-size:12px;cursor:pointer;font-family:Georgia,serif;display:none">▲ Contraer</button>
+          <button id="alertas-btn-expandir" onclick="expandirAlertas()" title="Ver todos" style="background:none;border:1px solid #e74c3c;border-radius:5px;color:#c0392b;padding:2px 8px;font-size:12px;cursor:pointer;font-family:Georgia,serif;display:none">Ver todos ▼</button>
+        </div>
+      </div>
+      <div id="lista-alertas" style="max-height:260px;overflow-y:auto"></div>
+      <div id="alertas-btn-abajo" style="display:none;text-align:center;margin-top:4px;display:flex;gap:6px;justify-content:center">
+        <button id="alertas-btn-contraer-abajo" onclick="contraerAlertas()" style="background:none;border:1px solid #e74c3c;border-radius:5px;color:#c0392b;padding:2px 8px;font-size:12px;cursor:pointer;font-family:Georgia,serif;display:none">▲ Contraer</button>
+        <button id="alertas-btn-expandir-abajo" onclick="expandirAlertas()" style="background:none;border:1px solid #e74c3c;border-radius:5px;color:#c0392b;padding:2px 8px;font-size:12px;cursor:pointer;font-family:Georgia,serif;display:none">Ver todos ▼</button>
+      </div>
+    </div>
+    <div id="panel-estadisticas">
+      <div class="est-titulo">
+        📊 DISTRIBUCIÓN DE AUSENTISMO
+        <div class="est-config">
+          Días hábiles transcurridos: <input type="number" id="dias-habiles" min="1" max="190" value="190" oninput="renderTabla()"> <span style="font-size:11px;color:#aaa">/ 190</span>
+        </div>
+      </div>
+      <div class="est-franjas" id="est-franjas"></div>
+    </div>
+
+    <!-- FILTROS MEJORADOS -->
+    <div class="filtros">
+      <!-- Autocompletado -->
+      <div style="position:relative">
+        <input id="filtro-buscar" placeholder="🔍 Buscar por apellido o nombre..." oninput="onBuscar(this.value)" autocomplete="off" style="width:260px">
+        <div id="autocomplete-lista" style="display:none;position:absolute;top:100%;left:0;background:#fff;border:1px solid #ddd;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,0.1);z-index:300;min-width:260px;max-height:200px;overflow-y:auto"></div>
+      </div>
+      <select id="filtro-grado" onchange="sincronizarGrado(this.value)"><option value="todos">Todos los grados</option></select>
+      <!-- Filtro por estado -->
+      <select id="filtro-estado" onchange="renderTabla()" style="width:160px">
+        <option value="todos">Todos los estados</option>
+        <option value="critico">🔴 Solo críticos</option>
+        <option value="advertencia">🟡 Solo advertencia</option>
+        <option value="ok">🟢 Solo normal</option>
+      </select>
+      <span id="contador-filtro" style="color:#888;font-size:13px"></span>
+    </div>
+    <div id="empty-state" style="display:none"></div>
+    <div id="tabla-wrap">
+      <table id="tabla" style="display:none">
+        <thead><tr>
+          <th onclick="ordenarPor(&#39;nombre&#39;)" style="cursor:pointer" title="Ordenar por nombre">ALUMNO/A <span id="ord-nombre"></span></th>
+          <th onclick="ordenarPor(&#39;grado&#39;)" style="cursor:pointer" title="Ordenar por grado">GRADO <span id="ord-grado"></span></th>
+          <th onclick="ordenarPor(&#39;inasistencias&#39;)" style="cursor:pointer" title="Ordenar por inasistencias">INASISTENCIAS <span id="ord-inasistencias"></span></th>
+          <th onclick="ordenarPor(&#39;estado&#39;)" style="cursor:pointer" title="Ordenar por estado">ESTADO <span id="ord-estado"></span></th>
+          <th>ÚLTIMA AUSENCIA</th>
+          <th>ACCIONES</th>
+        </tr></thead>
+        <tbody id="tabla-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL LEGAJO -->
+<div class="overlay" id="modal-legajo" style="display:none" onclick="cerrarSiOverlay(event,&#39;modal-legajo&#39;)">
+  <div class="overlay-box" style="max-width:580px">
+    <div class="overlay-header">
+      <div></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn" style="background:#1a1a2e;font-size:12px;padding:6px 12px" onclick="imprimirInforme()">🖨️ Imprimir informe</button>
+        <button class="btn-cerrar" onclick="cerrarModal(&#39;modal-legajo&#39;)">×</button>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:10px;color:#999;letter-spacing:2px">LEGAJO DE ASISTENCIA</div>
+      <div id="leg-nombre" style="font-size:20px;font-weight:bold;margin-top:4px"></div>
+      <div id="leg-grado" style="color:#777;font-size:14px;margin-top:2px"></div>
+      <!-- OBSERVACIONES AYUDA MEMORIA -->
+      <div style="margin-top:10px">
+        <div style="font-size:10px;color:#aaa;letter-spacing:1px;margin-bottom:3px">AYUDA MEMORIA <span style="font-weight:normal;color:#ccc">— solo palabras clave, sin datos sensibles</span></div>
+        <textarea id="leg-observaciones" placeholder="Ej: vive lejos, situación laboral de la familia, problema de salud..." oninput="guardarObservacion()" style="width:100%;min-height:48px;max-height:80px;font-size:12px;padding:6px 10px;border:1px solid #eee;border-radius:6px;background:#fafafa;color:#444;resize:vertical;font-family:Georgia,serif"></textarea>
+      </div>
+    </div>
+    <div class="mini-stats" id="leg-mini-stats"></div>
+    <div class="tabs">
+      <button class="tab-btn activo" id="tab-btn-ausencias" onclick="setTab(&#39;ausencias&#39;)">📅 Ausencias</button>
+      <button class="tab-btn" id="tab-btn-intervenciones" onclick="setTab(&#39;intervenciones&#39;)">📋 Intervenciones</button>
+      <button class="tab-btn" id="tab-btn-evolucion" onclick="setTab(&#39;evolucion&#39;)">📈 Evolución</button>
+      <button class="tab-btn" id="tab-btn-calendario" onclick="setTab(&#39;calendario&#39;)">🗓️ Calendario</button>
+      <button class="tab-btn" id="tab-btn-impacto" onclick="setTab(&#39;impacto&#39;)">📊 Impacto</button>
+    </div>
+    <div id="tab-ausencias">
+      <div style="margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn" style="background:#c0392b;font-size:13px" onclick="abrirAusenciaDesdeLegajo()">+ Registrar ausencia</button>
+        <button class="btn" style="background:#7f8c8d;font-size:12px" onclick="abrirIngresoTardio()" id="btn-ingreso-tardio"></button>
+      </div>
+      <div id="leg-lista-ausencias"></div>
+    </div>
+    <div id="tab-intervenciones" style="display:none">
+      <div style="margin-bottom:10px"><button class="btn" style="background:#2c3e50;font-size:13px" onclick="abrirIntervencionDesdeLegajo()">+ Registrar intervención</button></div>
+      <div id="leg-lista-intervenciones"></div>
+    </div>
+    <div id="tab-evolucion" style="display:none">
+      <div id="leg-evolucion"></div>
+    </div>
+    <div id="tab-calendario" style="display:none">
+      <div id="leg-calendario"></div>
+    </div>
+    <div id="tab-impacto" style="display:none"><div id="leg-impacto"></div></div>
+  </div>
+</div>
+
+
+<!-- MODAL INTERVENCIÓN GRUPAL -->
+<div class="overlay" id="modal-intervencion-grupal" style="display:none" onclick="cerrarSiOverlay(event,&#39;modal-intervencion-grupal&#39;)">
+  <div class="overlay-box" style="max-width:480px">
+    <div class="overlay-header">
+      <h2>👥 Intervención grupal</h2>
+      <button class="btn-cerrar" onclick="cerrarModal(&#39;modal-intervencion-grupal&#39;)">×</button>
+    </div>
+    <div class="campo">
+      <label>TIPO</label>
+      <select id="f-grp-tipo">
+        <option value="reunion_padres_eoe">Reunión de padres — intervención EOE</option>
+        <option value="continuidad_pedagogica">Continuidad pedagógica</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label>GRADO</label>
+      <select id="f-grp-grado"><option value="">— Seleccionar —</option></select>
+    </div>
+    <div class="campo">
+      <label>FECHA</label>
+      <input type="date" id="f-grp-fecha">
+    </div>
+    <div class="campo">
+      <label>OBSERVACIÓN (OPCIONAL)</label>
+      <textarea id="f-grp-obs" placeholder="Ej: Se trabajó la importancia de la asistencia regular..."></textarea>
+    </div>
+    <button class="btn" style="background:#1abc9c" onclick="guardarIntervencionGrupal()">Registrar</button>
+  </div>
+</div>
+<!-- MODAL DÍAS SIN CLASES -->
+
+<!-- MODAL INTERVENCIÓN GRUPAL -->
+<div class="overlay" id="modal-intervencion-grupal" style="display:none" onclick="cerrarSiOverlay(event,&#39;modal-intervencion-grupal&#39;)">
+  <div class="overlay-box" style="max-width:480px">
+    <div class="overlay-header">
+      <h2>👥 Intervención grupal</h2>
+      <button class="btn-cerrar" onclick="cerrarModal(&#39;modal-intervencion-grupal&#39;)">×</button>
+    </div>
+    <div class="campo">
+      <label>TIPO</label>
+      <select id="f-grp-tipo">
+        <option value="reunion_padres_eoe">Reunión de padres — intervención EOE</option>
+        <option value="continuidad_pedagogica">Continuidad pedagógica</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label>GRADO</label>
+      <select id="f-grp-grado"><option value="">— Seleccionar —</option></select>
+    </div>
+    <div class="campo">
+      <label>FECHA</label>
+      <input type="date" id="f-grp-fecha">
+    </div>
+    <div class="campo">
+      <label>OBSERVACIÓN (OPCIONAL)</label>
+      <textarea id="f-grp-obs" placeholder="Ej: Se trabajó la importancia de la asistencia regular..."></textarea>
+    </div>
+    <button class="btn" style="background:#1abc9c" onclick="guardarIntervencionGrupal()">Registrar</button>
+  </div>
+</div>
+<!-- MODAL DÍAS SIN CLASES -->
+<div class="overlay" id="modal-dias-sin-clases" style="display:none" onclick="cerrarSiOverlay(event,&#39;modal-dias-sin-clases&#39;)">
+  <div class="overlay-box" style="max-width:520px">
+    <div class="overlay-header">
+      <h2>📵 Días sin clases</h2>
+      <button class="btn-cerrar" onclick="cerrarModal(&#39;modal-dias-sin-clases&#39;)">×</button>
+    </div>
+
+    <!-- Formulario agregar -->
+    <div style="background:#f5f0e8;border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px">
+      <div style="font-size:11px;font-weight:bold;color:#555;letter-spacing:1px">REGISTRAR DÍA SIN CLASES</div>
+      <div style="display:flex;gap:10px">
+        <div class="campo" style="flex:1"><label>FECHA</label><input type="date" id="f-dsc-fecha"></div>
+        <div class="campo" style="flex:1"><label>MOTIVO</label>
+          <select id="f-dsc-motivo">
+            <option value="feriado">Feriado nacional</option>
+            <option value="paro">Paro docente</option>
+            <option value="jornada">Jornada institucional</option>
+            <option value="ausencia_docente">Ausencia docente sin reemplazante</option>
+            <option value="otro">Otro</option>
+          </select>
+        </div>
+      </div>
+      <div class="campo">
+        <label>APLICA A</label>
+        <select id="f-dsc-alcance" onchange="toggleGradoDsc()">
+          <option value="todos">Toda la escuela</option>
+          <option value="grado">Un grado específico</option>
+        </select>
+      </div>
+      <div class="campo" id="campo-grado-dsc" style="display:none">
+        <label>GRADO</label>
+        <select id="f-dsc-grado"><option value="">— Seleccionar —</option></select>
+      </div>
+      <div class="campo">
+        <label>OBSERVACIÓN (OPCIONAL)</label>
+        <input id="f-dsc-obs" placeholder="Ej: Paro nacional de docentes">
+      </div>
+      <button class="btn" style="background:#d35400" onclick="guardarDiaSinClases()">Registrar día</button>
+    </div>
+
+    <!-- Lista de días registrados -->
+    <div style="font-size:11px;font-weight:bold;color:#555;letter-spacing:1px;margin-bottom:8px">DÍAS REGISTRADOS</div>
+    <div id="lista-dias-sin-clases" style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:6px"></div>
+  </div>
+</div>
+
+<!-- MODAL COMPARATIVO SECCIONES -->
+<div class="overlay" id="modal-comp-secciones" style="display:none" onclick="cerrarSiOverlay(event,&#39;modal-comp-secciones&#39;)">
+  <div class="overlay-box" style="max-width:680px">
+    <div class="overlay-header">
+      <h2>📊 Comparar secciones</h2>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn" style="background:#117a65;font-size:12px;padding:6px 12px" onclick="imprimirCompSecciones()">🖨️ Imprimir</button>
+        <button class="btn-cerrar" onclick="cerrarModal(&#39;modal-comp-secciones&#39;)">×</button>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:14px">
+      <label style="font-size:11px;letter-spacing:1px;color:#888">AÑO A COMPARAR:</label>
+      <select id="sel-anio-seccion" onchange="renderCompSecciones()" style="width:120px;padding:6px 10px;font-size:13px"></select>
+    </div>
+    <div id="comp-secciones-contenido"></div>
+  </div>
+</div>
+
+<!-- MODAL COMPARATIVO GRADOS -->
+<div class="overlay" id="modal-comparativo" style="display:none" onclick="cerrarSiOverlay(event,&#39;modal-comparativo&#39;)">
+  <div class="overlay-box" style="max-width:700px">
+    <div class="overlay-header">
+      <h2>📊 Comparación entre grados</h2>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn" style="background:#1a5276;font-size:12px;padding:6px 12px" onclick="imprimirComparativo()">🖨️ Imprimir</button>
+        <button class="btn-cerrar" onclick="cerrarModal(&#39;modal-comparativo&#39;)">×</button>
+      </div>
+    </div>
+    <div id="comparativo-contenido"></div>
+  </div>
+</div>
+
+<!-- MODAL ALUMNO -->
+<div class="overlay" id="modal-alumno" style="display:none" onclick="cerrarSiOverlay(event,&#39;modal-alumno&#39;)">
+  <div class="overlay-box">
+    <div class="overlay-header"><h2>Agregar Alumno/a</h2><button class="btn-cerrar" onclick="cerrarModal(&#39;modal-alumno&#39;)">×</button></div>
+    <div class="campo"><label>APELLIDO Y NOMBRE</label><input id="f-alumno-nombre" placeholder="Ej: García, Juan" onkeydown="if(event.key===&#39;Enter&#39;)guardarAlumno()"></div>
+    <div class="campo"><label>GRADO / SECCIÓN</label><select id="f-alumno-grado"><option value="">— Seleccionar —</option></select></div>
+    <button class="btn" style="background:#1a1a2e" onclick="guardarAlumno()">Guardar</button>
+  </div>
+</div>
+
+<!-- MODAL AUSENCIA -->
+<div class="overlay" id="modal-ausencia" style="display:none" onclick="cerrarSiOverlay(event,&#39;modal-ausencia&#39;)">
+  <div class="overlay-box" style="max-width:540px">
+    <div class="overlay-header"><h2>Registrar Ausencia</h2><button class="btn-cerrar" onclick="cerrarModal(&#39;modal-ausencia&#39;)">×</button></div>
+    <div class="campo"><label>ALUMNO/A</label>
+      <div style="display:flex;gap:8px;margin-bottom:6px">
+        <select id="f-aus-grado-filtro" onchange="filtrarAlumnosModal(&#39;aus&#39;)" style="width:140px;padding:6px 10px;font-size:13px">
+          <option value="todos">Todos los grados</option>
+        </select>
+        <div style="position:relative;flex:1">
+          <input id="f-aus-buscar" placeholder="🔍 Buscar alumno/a..." oninput="buscarEnModal(&#39;aus&#39;,this.value)" autocomplete="off" style="width:100%">
+          <div id="f-aus-sugerencias" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #ddd;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,0.1);z-index:400;max-height:180px;overflow-y:auto"></div>
+        </div>
+      </div>
+      <select id="f-aus-alumno" onchange="actualizarPreview()" size="4" style="width:100%;border-radius:6px;padding:4px"></select>
+    </div>
+
+    <!-- SELECTOR DE FECHAS: dos modos -->
+    <div>
+      <div style="display:flex;gap:0;margin-bottom:10px;border:1px solid #ddd;border-radius:6px;overflow:hidden">
+        <button id="tab-modo-rango" onclick="setModoFecha(&#39;rango&#39;)" style="flex:1;padding:7px;font-size:12px;font-family:Georgia,serif;border:none;background:#1a1a2e;color:#fff;font-weight:bold;cursor:pointer">
+          📅 Rango de días
+        </button>
+        <button id="tab-modo-sueltos" onclick="setModoFecha(&#39;sueltos&#39;)" style="flex:1;padding:7px;font-size:12px;font-family:Georgia,serif;border:none;background:#f5f0e8;color:#888;cursor:pointer">
+          🗓️ Días sueltos
+        </button>
+      </div>
+
+      <!-- MODO RANGO -->
+      <div id="modo-rango">
+        <div class="fila-fecha">
+          <div class="campo"><label>DESDE</label><input type="date" id="f-aus-desde" onchange="actualizarPreview()"></div>
+          <div class="campo"><label>HASTA</label><input type="date" id="f-aus-hasta" onchange="actualizarPreview()"></div>
+        </div>
+      </div>
+
+      <!-- MODO DÍAS SUELTOS -->
+      <div id="modo-sueltos" style="display:none">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <button onclick="mesCalAus(-1)" style="background:#eee;border:none;border-radius:4px;padding:4px 10px;cursor:pointer;font-size:14px">◀</button>
+          <div id="cal-aus-titulo" style="flex:1;text-align:center;font-weight:bold;font-size:14px"></div>
+          <button onclick="mesCalAus(1)" style="background:#eee;border:none;border-radius:4px;padding:4px 10px;cursor:pointer;font-size:14px">▶</button>
+        </div>
+        <div id="cal-aus-grid" style="margin-bottom:8px"></div>
+        <div id="dias-sueltos-seleccionados" style="font-size:12px;color:#555;min-height:20px"></div>
+      </div>
+    </div>
+
+    <div id="preview-dias"></div>
+    <div class="campo"><label>MOTIVO (SEGÚN DGCyE)</label><select id="f-aus-motivo"></select></div>
+    <div class="campo"><label>OBSERVACIÓN (OPCIONAL)</label><input id="f-aus-obs" placeholder="Ej: Presentó certificado médico"></div>
+    <button class="btn" style="background:#c0392b" id="btn-guardar-aus" onclick="guardarAusencia()">Registrar</button>
+  </div>
+</div>
+
+<!-- MODAL INTERVENCIÓN -->
+<div class="overlay" id="modal-intervencion" style="display:none" onclick="cerrarSiOverlay(event,&#39;modal-intervencion&#39;)">
+  <div class="overlay-box">
+    <div class="overlay-header"><h2>Registrar Intervención</h2><button class="btn-cerrar" onclick="cerrarModal(&#39;modal-intervencion&#39;)">×</button></div>
+    <div class="campo"><label>ALUMNO/A</label>
+      <div style="display:flex;gap:8px;margin-bottom:6px">
+        <select id="f-inv-grado-filtro" onchange="filtrarAlumnosModal(&#39;inv&#39;)" style="width:140px;padding:6px 10px;font-size:13px">
+          <option value="todos">Todos los grados</option>
+        </select>
+        <div style="position:relative;flex:1">
+          <input id="f-inv-buscar" placeholder="🔍 Buscar alumno/a..." oninput="buscarEnModal(&#39;inv&#39;,this.value)" autocomplete="off" style="width:100%">
+          <div id="f-inv-sugerencias" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #ddd;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,0.1);z-index:400;max-height:180px;overflow-y:auto"></div>
+        </div>
+      </div>
+      <select id="f-inv-alumno" size="4" style="width:100%;border-radius:6px;padding:4px"></select>
+    </div>
+    <div class="campo"><label>FECHA</label><input type="date" id="f-inv-fecha"></div>
+    <div class="campo"><label>¿QUIÉN INTERVINO?</label><div class="actores-grid" id="actores-grid"></div></div>
+    <div class="campo"><label>TIPO DE ACCIÓN</label><select id="f-inv-tipo"></select></div>
+    <div class="campo"><label>DESCRIPCIÓN / DETALLE</label><textarea id="f-inv-desc"></textarea></div>
+    <button class="btn" style="background:#2c3e50" onclick="guardarIntervencion()">Guardar intervención</button>
+  </div>
+</div>
+
+<!-- MODAL IMPORTAR -->
+<div class="overlay" id="modal-importar" style="display:none" onclick="cerrarSiOverlay(event,&#39;modal-importar&#39;)">
+  <div class="overlay-box">
+    <div class="overlay-header"><h2>Importar datos</h2><button class="btn-cerrar" onclick="cerrarModal(&#39;modal-importar&#39;)">×</button></div>
+    <p style="color:#444;line-height:1.6" id="imp-detalle"></p>
+    <div style="background:#fef3e2;border:1px solid #e67e22;border-radius:6px;padding:10px 14px;font-size:13px;color:#c0392b">⚠️ <b>Atención:</b> Esto reemplazará todos los datos actuales. No se puede deshacer.</div>
+    <div style="display:flex;gap:10px">
+      <button class="btn" style="background:#27ae60" onclick="confirmarImportar()">Sí, importar</button>
+      <button class="btn" style="background:#aaa" onclick="cerrarModal(&#39;modal-importar&#39;)">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL BAJA -->
+<div class="overlay" id="modal-baja" style="display:none" onclick="cerrarSiOverlay(event,&#39;modal-baja&#39;)">
+  <div class="overlay-box">
+    <div class="overlay-header"><h2>Confirmar eliminación</h2><button class="btn-cerrar" onclick="cerrarModal(&#39;modal-baja&#39;)">×</button></div>
+    <p style="color:#444" id="baja-texto"></p>
+    <div style="display:flex;gap:10px">
+      <button class="btn" style="background:#c0392b" onclick="confirmarBaja()">Sí, eliminar</button>
+      <button class="btn" style="background:#aaa" onclick="cerrarModal(&#39;modal-baja&#39;)">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMACIÓN SEGUIMIENTO -->
+<div class="overlay" id="modal-seguimiento" style="display:none" onclick="cerrarSiOverlay(event,&#39;modal-seguimiento&#39;)">
+  <div class="overlay-box" style="max-width:420px">
+    <div class="overlay-header">
+      <h2 id="seg-titulo"></h2>
+      <button class="btn-cerrar" onclick="cerrarModal(&#39;modal-seguimiento&#39;)">×</button>
+    </div>
+    <p id="seg-texto" style="color:#444;line-height:1.6"></p>
+    <div class="campo" id="seg-campo-subopciones" style="display:none">
+      <label>TIPO DE COMUNICACIÓN</label>
+      <div id="seg-subopciones" style="display:flex;flex-direction:column;gap:6px;margin-top:4px"></div>
+    </div>
+    <div class="campo">
+      <label>FECHA</label>
+      <input type="date" id="seg-fecha">
+    </div>
+    <div class="campo">
+      <label>OBSERVACIÓN (OPCIONAL)</label>
+      <input type="text" id="seg-obs" placeholder="Ej: Se entregó por cuaderno de comunicaciones">
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn" style="background:#1a1a2e" onclick="confirmarSeguimiento()">✓ Confirmar y registrar</button>
+      <button class="btn" style="background:#aaa" onclick="cerrarModal(&#39;modal-seguimiento&#39;)">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL EVOLUCIÓN POR GRADO -->
+<div class="overlay" id="modal-evolucion-grados" style="display:none" onclick="cerrarSiOverlay(event,&#39;modal-evolucion-grados&#39;)">
+  <div class="overlay-box" style="max-width:720px">
+    <div class="overlay-header">
+      <h2>📈 Evolución mensual por grado</h2>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn" style="background:#1a5276;font-size:12px;padding:6px 12px" onclick="imprimirEvolucionGrados()">🖨️ Imprimir</button>
+        <button class="btn-cerrar" onclick="cerrarModal(&#39;modal-evolucion-grados&#39;)">×</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+      <label style="font-size:11px;letter-spacing:1px;color:#888">GRADO:</label>
+      <select id="sel-evol-grado" onchange="renderEvolucionGrado()" style="width:160px;padding:6px 10px;font-size:13px"></select>
+    </div>
+    <div id="evol-grado-contenido"></div>
+  </div>
+</div>
+<div id="print-area"></div>
+
+<!-- MODAL VISTA PREVIA DOCUMENTO -->
+<div class="overlay" id="modal-preview" style="display:none" onclick="cerrarSiOverlay(event,&#39;modal-preview&#39;)">
+  <div style="background:#fff;border-radius:12px;width:100%;max-width:680px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 8px 40px rgba(0,0,0,0.3);overflow:hidden">
+    <div style="background:#1a1a2e;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+      <span id="preview-titulo" style="font-size:14px;font-weight:bold"></span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button onclick="imprimirDesdePreview()" style="background:#27ae60;color:#fff;border:none;border-radius:6px;padding:8px 14px;font-size:13px;font-family:Georgia,serif;cursor:pointer">🖨️ Imprimir / PDF</button>
+        <button onclick="cerrarModal(&#39;modal-preview&#39;)" style="background:none;border:none;color:#aaa;font-size:24px;cursor:pointer;line-height:1">×</button>
+      </div>
+    </div>
+    <div id="preview-cuerpo" style="overflow-y:auto;padding:16px;flex:1"></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const ESCUELAS = [
+  { id:"ep91", label:"EP N° 91", nombreCompleto:"Escuela Normal Superior Antonio Mentruyt",
+    subNota:"EP N° 91 · Dirección General de Cultura y Educación · Pcia. de Buenos Aires",
+    turno:"Tarde", color:"#8e44ad",
+    grados:["1° A","1° B","1° C","2° A","2° B","2° C","3° A","3° B","3° C","4° A","4° B","4° C","5° A","5° B","5° C","6° A","6° B","6° C"] },
+  { id:"ep76", label:"EP N° 76", nombreCompleto:'Escuela de Educación Primaria N° 76 "Perito Francisco P. Moreno"',
+    subNota:"EP N° 76 · Turno Mañana · Dirección General de Cultura y Educación · Pcia. de Buenos Aires",
+    turno:"Mañana", color:"#2980b9",
+    grados:["1° A","2° A","3° A","4° A","5° A","6° A"] },
+];
+
+const MOTIVOS = [
+  // Motivos directos
+  {id:"enfermedad",    label:"Enfermedad / Malestar",             color:"#e74c3c"},
+  {id:"justificada",   label:"Justificada (con certificado)",      color:"#27ae60"},
+  {id:"eoe_admitida",   label:"Admitida por EOE (no computable)",    color:"#1abc9c"},
+  {id:"duelo",         label:"Duelo familiar",                     color:"#8e44ad"},
+  {id:"clima",         label:"Condición climática / fuerza mayor", color:"#3498db"},
+  {id:"tramite",       label:"Trámite / Turno médico",             color:"#f39c12"},
+  {id:"injustificada", label:"Injustificada",                      color:"#e67e22"},
+  // Contexto familiar / social
+  {id:"salud_cronica", label:"Situación de salud crónica",         color:"#c0392b"},
+  {id:"traslado",      label:"Distancia / Dificultad de traslado", color:"#2980b9"},
+  {id:"economico",     label:"Motivos económicos",                color:"#d35400"},
+  {id:"habitacional",  label:"Situación habitacional",             color:"#7f8c8d"},
+  {id:"cuidado",       label:"Cuidado de familiar",                color:"#9b59b6"},
+  {id:"vulnerabilidad",label:"Situación de vulnerabilidad social", color:"#7b241c"},
+  {id:"desvinculacion",label:"Desvinculación progresiva",          color:"#922b21"},
+  {id:"sin_info",      label:"Sin información",                    color:"#bdc3c7"},
+];
+
+const ACTORES = [
+  {id:"docente",label:"Docente",icon:"👩‍🏫",color:"#3498db"},
+  {id:"eoe",label:"Equipo de Orientación (EOE)",icon:"🧠",color:"#1abc9c"},
+  {id:"directivo",label:"Equipo Directivo",icon:"📌",color:"#e67e22"},
+];
+
+const TIPO_INV = [
+  {id:"llamado",label:"Llamado telefónico"},
+  {id:"mensaje",label:"Mensaje / WhatsApp"},
+  {id:"entrevista",label:"Entrevista presencial"},
+  {id:"reunion_eoe_familia",label:"Reunión EOE con familia"},
+  {id:"reunion_docente_familia",label:"Reunión docente con familia"},
+  {id:"reunion_directivo_familia",label:"Reunión directivo con familia"},
+  {id:"citacion",label:"Citación formal"},
+  {id:"visita",label:"Visita domiciliaria"},
+  {id:"derivacion",label:"Derivación"},
+  {id:"reunion_padres_eoe",label:"Reunión de padres — intervención EOE",grupal:true},
+  {id:"continuidad_pedagogica",label:"Continuidad pedagógica",grupal:true},
+  {id:"otro",label:"Otro"},
+];
+
+const MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const UMBRAL_ADV=10, UMBRAL_CRIT=20;
+
+let escuela=null, data={alumnos:[],ausencias:[],intervenciones:[],diasHabilesMes:{},diasSinClases:[],observaciones:{},seguimiento:{},inscripcionDesde:{},intervencionesGrupales:[]};
+let alumnoLegajoId=null, alumnoEliminarId=null, actorSeleccionado="docente";
+let dataPendienteImportar=null, toastTimer=null;
+
+function cargarData(){try{const raw=localStorage.getItem("aus_"+escuela.id);const p=raw?JSON.parse(raw):{};data={alumnos:p.alumnos||[],ausencias:p.ausencias||[],intervenciones:p.intervenciones||[],diasHabilesMes:p.diasHabilesMes||{},diasSinClases:Array.isArray(p.diasSinClases)?p.diasSinClases:(p.diasSinClases?Object.values(p.diasSinClases):[]),observaciones:p.observaciones||{},seguimiento:p.seguimiento||{},inscripcionDesde:p.inscripcionDesde||{},intervencionesGrupales:p.intervencionesGrupales||[]};
+  // Migrar intervenciones viejas: EOE + reunion_docente_familia → reunion_eoe_familia
+  data.intervenciones=data.intervenciones.map(i=>
+    (i.actor==="eoe"&&i.tipo==="reunion_docente_familia")
+      ?{...i,tipo:"reunion_eoe_familia",descripcion:i.descripcion.replace("Reunión docente con familia","Reunión EOE con familia").replace("Reunión con familia concretada","Reunión EOE con familia")}
+      :i
+  );}catch{data={alumnos:[],ausencias:[],intervenciones:[],diasHabilesMes:{},diasSinClases:{},observaciones:{},seguimiento:{}};}}
+function guardarData(){try{localStorage.setItem("aus_"+escuela.id,JSON.stringify(data));}catch{}}
+function uid(){return Math.random().toString(36).slice(2)+Date.now();}
+function hoy(){return new Date().toISOString().split("T")[0];}
+function fmtF(iso){if(!iso)return"";const[,m,d]=iso.split("-");return d+"/"+m;}
+
+function diasHabilesRango(desde,hasta){
+  const dias=[];const cur=new Date(desde+"T12:00:00");const end=new Date(hasta+"T12:00:00");
+  while(cur<=end){if(cur.getDay()!==0&&cur.getDay()!==6)dias.push(cur.toISOString().split("T")[0]);cur.setDate(cur.getDate()+1);}
+  return dias;
+}
+
+function ausenciasDe(id){return data.ausencias.filter(a=>a.alumnoId===id);}
+function intervencionesDe(id){return data.intervenciones.filter(i=>i.alumnoId===id);}
+function nAus(id){
+  const desde=(data.inscripcionDesde||{})[id];
+  if(!desde) return ausenciasDe(id).length;
+  return ausenciasDe(id).filter(a=>a.fecha>=desde).length;
+}
+function nAusTotales(id){return ausenciasDe(id).length;}
+function nAusJustificadas(id){
+  const desde=(data.inscripcionDesde||{})[id];
+  return ausenciasDe(id).filter(a=>(a.motivo==="justificada"||a.motivo==="eoe_admitida")&&(!desde||a.fecha>=desde)).length;
+}
+function nAusNotificables(id){
+  const desde=(data.inscripcionDesde||{})[id];
+  return ausenciasDe(id).filter(a=>a.motivo!=="justificada"&&a.motivo!=="eoe_admitida"&&(!desde||a.fecha>=desde)).length;
+}
+// Estado y % usan solo las no justificadas para umbrales de notificación familiar
+function estado(id){const n=nAusNotificables(id);return n>=UMBRAL_CRIT?"critico":n>=UMBRAL_ADV?"advertencia":"ok";}
+function estColor(e){return e==="critico"?"#c0392b":e==="advertencia"?"#e67e22":"#27ae60";}
+function getMot(id){return MOTIVOS.find(m=>m.id===id)||MOTIVOS[MOTIVOS.length-1];}
+function getActor(id){return ACTORES.find(a=>a.id===id)||ACTORES[0];}
+function getTipo(id){return TIPO_INV.find(t=>t.id===id)||TIPO_INV[0];}
+function getPct(id){
+  const al=data.alumnos.find(a=>a.id===id);
+  const mes=Object.keys(data.diasHabilesMes||{}).filter(k=>k.length>7&&al&&k.endsWith(al.grado)).sort().pop();
+  const d=mes?data.diasHabilesMes[mes]:(parseInt(document.getElementById("dias-habiles")?.value)||190);
+  return d>0?(nAusNotificables(id)/d)*100:0;
+}
+
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.style.borderLeftColor=escuela?escuela.color:"#c0392b";el.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display="none",2500);}
+
+// ── EVOLUCIÓN MENSUAL ─────────────────────────────────────────────────────────
+
+function ausPorMes(alumnoId){
+  const m={};
+  ausenciasDe(alumnoId).forEach(a=>{const k=a.fecha.slice(0,7);m[k]=(m[k]||0)+1;});
+  return Object.entries(m).sort((a,b)=>a[0].localeCompare(b[0]));
+}
+
+function tendenciaAlumno(id){
+  const m=ausPorMes(id);if(m.length<2)return null;
+  const u=m[m.length-1][1],a=m[m.length-2][1];
+  return u<a?"mejora":u>a?"empeora":"estable";
+}
+
+function tendenciaHTML(id){
+  const t=tendenciaAlumno(id);if(!t)return"";
+  if(t==="mejora")return`<span style="color:#27ae60;font-size:11px">📉 Mejorando</span>`;
+  if(t==="empeora")return`<span style="color:#c0392b;font-size:11px">📈 Empeorando</span>`;
+  return`<span style="color:#888;font-size:11px">➡️ Estable</span>`;
+}
+
+function diasHabilesParaAlumno(mesKey, alumnoId) {
+  // Busca primero la clave específica del grado (ej: "2026-03-1° A"), luego la global del mes
+  const al = data.alumnos.find(a=>a.id===alumnoId);
+  const claveGrado = al ? mesKey+"-"+al.grado : null;
+  if (claveGrado && data.diasHabilesMes[claveGrado]) return data.diasHabilesMes[claveGrado];
+  return data.diasHabilesMes[mesKey] || null;
+}
+
+function renderEvolucion(alumnoId){
+  const el=document.getElementById("leg-evolucion");if(!el)return;
+  const meses=ausPorMes(alumnoId);
+  if(meses.length===0){el.innerHTML='<p style="color:#bbb;text-align:center;padding:20px">Sin ausencias registradas aún.</p>';return;}
+
+  let html=`<div style="font-size:12px;color:#555;margin-bottom:10px;background:#f5f0e8;border-radius:6px;padding:8px 12px">
+    📝 Los días hábiles se cargan automáticamente si importaste el JSON. También podés editarlos manualmente.
+  </div>
+  <div class="evol-tabla">
+    <div class="evol-header"><div>MES</div><div>DÍAS HÁB.</div><div>INASIST.</div><div>PORCENTAJE</div><div style="text-align:center">TEND.</div></div>`;
+
+  meses.forEach(([key,n],idx)=>{
+    const[y,m]=key.split("-");
+    const nomMes=MESES[parseInt(m)-1]+" "+y;
+    // Leer días hábiles específicos del grado del alumno
+    const dAuto = diasHabilesParaAlumno(key, alumnoId);
+    const dGuard = dAuto !== null ? dAuto : (data.diasHabilesMes[key]||"");
+    const dN=parseInt(dGuard);
+    const pct=dN>0?((n/dN)*100).toFixed(1):null;
+    const color=pct===null?"#aaa":parseFloat(pct)>=25?"#c0392b":parseFloat(pct)>=20?"#e67e22":parseFloat(pct)>=15?"#f39c12":"#27ae60";
+    const prev=idx>0?meses[idx-1][1]:null;
+    const prevD=idx>0?(data.diasHabilesMes[meses[idx-1][0]]||0):0;
+    const prevPct=prevD>0?((prev/prevD)*100):null;
+    const currPct=pct!==null?parseFloat(pct):null;
+    let flecha="";
+    if(currPct!==null&&prevPct!==null){flecha=currPct<prevPct?"📉":currPct>prevPct?"📈":"➡️";}
+
+    const barraAncho=pct!==null?Math.min(parseFloat(pct)/30*100,100):0;
+    const barraHTML=pct!==null
+      ?`<div style="display:flex;align-items:center;gap:6px"><div style="flex:1;background:#f0f0f0;border-radius:3px;height:14px"><div style="width:${barraAncho}%;background:${color};height:100%;border-radius:3px"></div></div><span style="font-weight:bold;color:${color};font-size:12px;min-width:42px">${pct}%</span></div>`
+      :`<span style="font-size:11px;color:#bbb;font-style:italic">— ingresá días →</span>`;
+
+    html+=`<div class="evol-row" style="background:${idx%2===0?"#fff":"#fafafa"}">
+      <div style="font-weight:bold;color:#444;font-size:12px">${nomMes}</div>
+      <div><input type="number" min="1" max="25" placeholder="—" value="${dGuard}"
+        style="width:58px;padding:3px 6px;font-size:12px;text-align:center"
+        onchange="guardarDiasHabilesMesAlumno('${key}','${alumnoId}',this.value)"
+        oninput="guardarDiasHabilesMesAlumno('${key}','${alumnoId}',this.value)"></div>
+      <div style="font-weight:bold;text-align:center;font-size:15px;color:#333">${n}</div>
+      <div>${barraHTML}</div>
+      <div style="text-align:center;font-size:18px">${flecha}</div>
+    </div>`;
+  });
+
+  html+=`</div>`;
+
+  // Totales
+  const totalAus=meses.reduce((s,[,n])=>s+n,0);
+  // Solo sumar claves simples de mes (YYYY-MM), no las de grado (YYYY-MM-Grado)
+  const diasIngresados=meses.reduce((s,[key])=>{
+    const d=diasHabilesParaAlumno(key,alumnoId);
+    return s+(d?parseInt(d):0);
+  },0);
+  const pctTotal=diasIngresados>0?((totalAus/diasIngresados)*100).toFixed(1):null;
+  html+=`<div style="margin-top:10px;background:#f5f0e8;border-radius:6px;padding:8px 12px;font-size:13px;color:#444">
+    <b>Total acumulado:</b> ${totalAus} inasistencias${pctTotal?` sobre ${diasIngresados} días hábiles ingresados = <b style="color:${parseFloat(pctTotal)>=20?"#c0392b":parseFloat(pctTotal)>=15?"#e67e22":"#27ae60"}">${pctTotal}%</b>`:" (completá los días hábiles para ver el % total)"}
+  </div>`;
+
+  const t=tendenciaAlumno(alumnoId);
+  if(t){
+    const msgs={mejora:"✅ Mejoró respecto al mes anterior",empeora:"⚠️ Empeoró respecto al mes anterior",estable:"➡️ Se mantuvo igual que el mes anterior"};
+    const bgs={mejora:"#eafaf1",empeora:"#fdecea",estable:"#f5f5f5"};
+    const cols={mejora:"#27ae60",empeora:"#c0392b",estable:"#888"};
+    html+=`<div style="margin-top:8px;background:${bgs[t]};border-radius:6px;padding:8px 12px;font-size:12px;color:${cols[t]};font-weight:bold">${msgs[t]}</div>`;
+  }
+
+  el.innerHTML=html;
+}
+
+function guardarDiasHabilesMesAlumno(key,alumnoId,val){
+  // Guarda en la clave específica del grado del alumno
+  const al=data.alumnos.find(a=>a.id===alumnoId);
+  const claveGrado=al?key+"-"+al.grado:key;
+  const n=parseInt(val);
+  if(n>0){data.diasHabilesMes[claveGrado]=n;data.diasHabilesMes[key]=n;}
+  else{delete data.diasHabilesMes[claveGrado];delete data.diasHabilesMes[key];}
+  guardarData();renderEvolucion(alumnoId);
+}
+
+function guardarDiasHabilesMes(key,val){
+  const n=parseInt(val);
+  if(n>0)data.diasHabilesMes[key]=n;else delete data.diasHabilesMes[key];
+  guardarData();renderEvolucion(alumnoLegajoId);
+}
+
+function deduplicarAusencias() {
+  const vistas = new Set();
+  const limpias = [];
+  data.ausencias.forEach(a => {
+    const clave = a.alumnoId + "_" + a.fecha;
+    if (!vistas.has(clave)) {
+      vistas.add(clave);
+      limpias.push(a);
+    }
+  });
+  if (limpias.length < data.ausencias.length) {
+    const eliminadas = data.ausencias.length - limpias.length;
+    data.ausencias = limpias;
+    guardarData();
+    toast("✓ Se eliminaron " + eliminadas + " ausencias duplicadas");
+  }
+}
+
+// ── SELECCIÓN ESCUELA ─────────────────────────────────────────────────────────
+
+function initSeleccion(){
+  const cont=document.getElementById("botones-escuela");cont.innerHTML="";
+  ESCUELAS.forEach(e=>{
+    const btn=document.createElement("button");btn.className="btn-escuela";btn.style.borderColor=e.color;
+    btn.innerHTML=`<div class="ico">🏫</div><div class="nombre">${e.label}</div><div class="turno">TURNO ${e.turno.toUpperCase()}</div><div class="ngrados">${e.grados.length} grados</div>`;
+    btn.onmouseenter=()=>btn.style.background=e.color;btn.onmouseleave=()=>btn.style.background="transparent";
+    btn.onclick=()=>seleccionarEscuela(e);cont.appendChild(btn);
+  });
+}
+
+function seleccionarEscuela(e){
+  escuela=e;cargarData();deduplicarAusencias();
+  document.getElementById("pantalla-seleccion").style.display="none";
+  document.getElementById("pantalla-main").style.display="block";
+  document.getElementById("header").style.borderBottomColor=e.color;
+  document.getElementById("stats-bar").style.borderBottom="2px solid "+e.color;
+  document.getElementById("badge-escuela").textContent=e.label+" · "+e.turno.toUpperCase();
+  document.getElementById("badge-escuela").style.background=e.color;
+  poblarSelectGrados();poblarSelectMotivos();poblarSelectTipoInv();poblarActoresGrid();renderTabla();
+}
+
+function cambiarEscuela(){
+  escuela=null;data={alumnos:[],ausencias:[],intervenciones:[],diasHabilesMes:{},diasSinClases:{},observaciones:{},seguimiento:{},inscripcionDesde:{}};alumnoLegajoId=null;
+  document.getElementById("pantalla-main").style.display="none";
+  document.getElementById("pantalla-seleccion").style.display="flex";
+  cerrarTodosModales();
+}
+
+// ── POBLAR SELECTS ────────────────────────────────────────────────────────────
+
+function poblarSelectGrados(){
+  ["filtro-grado","filtro-grado-top"].forEach(sid=>{
+    const sel=document.getElementById(sid);if(!sel)return;
+    sel.innerHTML='<option value="todos">Todos los grados</option>';
+    escuela.grados.forEach(g=>{const o=document.createElement("option");o.value=o.textContent=g;sel.appendChild(o);});
+  });
+  const sg=document.getElementById("f-alumno-grado");sg.innerHTML='<option value="">— Seleccionar —</option>';
+  escuela.grados.forEach(g=>{const o=document.createElement("option");o.value=o.textContent=g;sg.appendChild(o);});
+}
+function poblarSelectMotivos(){
+  const sel=document.getElementById("f-aus-motivo");
+  sel.innerHTML=`
+    <optgroup label="── Motivos directos ──">
+      <option value="enfermedad">Enfermedad / Malestar</option>
+      <option value="justificada">Justificada (con certificado)</option>
+      <option value="eoe_admitida">Admitida por EOE (no computable)</option>
+      <option value="duelo">Duelo familiar</option>
+      <option value="clima">Condición climática / fuerza mayor</option>
+      <option value="tramite">Trámite / Turno médico</option>
+      <option value="injustificada">Injustificada</option>
+    </optgroup>
+    <optgroup label="── Contexto familiar / social ──">
+      <option value="salud_cronica">Situación de salud crónica</option>
+      <option value="traslado">Distancia / Dificultad de traslado</option>
+      <option value="economico">Motivos económicos</option>
+      <option value="habitacional">Situación habitacional</option>
+      <option value="cuidado">Cuidado de familiar</option>
+      <option value="vulnerabilidad">Situación de vulnerabilidad social</option>
+      <option value="desvinculacion">Desvinculación progresiva</option>
+      <option value="sin_info">Sin información</option>
+    </optgroup>`;
+}
+function poblarSelectTipoInv(){const sel=document.getElementById("f-inv-tipo");sel.innerHTML="";TIPO_INV.forEach(t=>{const o=document.createElement("option");o.value=t.id;o.textContent=t.label;sel.appendChild(o);});}
+function poblarSelectAlumnos(selId, pre){
+  const sel=document.getElementById(selId);
+  if (!sel) return;
+  sel.innerHTML='<option value="">— Seleccionar —</option>';
+  [...data.alumnos].sort((a,b)=>a.nombre.localeCompare(b.nombre)).forEach(a=>{
+    const o=document.createElement("option");o.value=a.id;o.textContent=a.nombre+" ("+a.grado+")";
+    if(pre&&a.id===pre)o.selected=true;sel.appendChild(o);
+  });
+}
+
+function poblarGradosFiltroModal(prefijo) {
+  const sel = document.getElementById("f-"+prefijo+"-grado-filtro");
+  if (!sel) return;
+  sel.innerHTML = '<option value="todos">Todos los grados</option>';
+  escuela.grados.forEach(g => {
+    const o=document.createElement("option"); o.value=o.textContent=g; sel.appendChild(o);
+  });
+}
+
+function filtrarAlumnosModal(prefijo) {
+  const grado = document.getElementById("f-"+prefijo+"-grado-filtro")?.value || "todos";
+  const buscar = document.getElementById("f-"+prefijo+"-buscar")?.value.toLowerCase() || "";
+  const sel = document.getElementById("f-"+prefijo+"-alumno");
+  if (!sel) return;
+  const filtrados = data.alumnos
+    .filter(a => grado==="todos" || a.grado===grado)
+    .filter(a => !buscar || a.nombre.toLowerCase().includes(buscar))
+    .sort((a,b) => a.nombre.localeCompare(b.nombre));
+  sel.innerHTML = '<option value="">— Seleccionar —</option>';
+  filtrados.forEach(a => {
+    const o=document.createElement("option");
+    o.value=a.id; o.textContent=a.nombre+" ("+a.grado+")";
+    sel.appendChild(o);
+  });
+}
+
+function buscarEnModal(prefijo, val) {
+  filtrarAlumnosModal(prefijo);
+  const lista = document.getElementById("f-"+prefijo+"-sugerencias");
+  if (!lista) return;
+  if (!val.trim() || val.length < 2) { lista.style.display="none"; return; }
+  const grado = document.getElementById("f-"+prefijo+"-grado-filtro")?.value || "todos";
+  const q = val.toLowerCase();
+  const matches = data.alumnos
+    .filter(a => grado==="todos" || a.grado===grado)
+    .filter(a => a.nombre.toLowerCase().includes(q))
+    .sort((a,b) => a.nombre.localeCompare(b.nombre))
+    .slice(0, 8);
+  if (matches.length===0) { lista.style.display="none"; return; }
+  lista.innerHTML = matches.map(a => {
+    const nom = a.nombre.replace(new RegExp("("+val.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")", "gi"),
+      "<span class='ac-match'>$1</span>");
+    return `<div class="ac-item" onclick="selAlumnoModal('${prefijo}','${a.id}','${a.nombre.replace(/'/g,"\\'")} (${a.grado})')">
+      ${nom} <span style="color:#aaa;font-size:11px">${a.grado}</span>
+    </div>`;
+  }).join("");
+  lista.style.display="block";
+}
+
+function selAlumnoModal(prefijo, id, label) {
+  const sel = document.getElementById("f-"+prefijo+"-alumno");
+  // Asegurar que la opción esté en la lista
+  let opt = [...sel.options].find(o=>o.value===id);
+  if (!opt) {
+    opt = document.createElement("option");
+    opt.value=id; opt.textContent=label; sel.appendChild(opt);
+  }
+  sel.value = id;
+  document.getElementById("f-"+prefijo+"-buscar").value = label;
+  document.getElementById("f-"+prefijo+"-sugerencias").style.display="none";
+  if (prefijo==="aus") actualizarPreview();
+}
+function poblarActoresGrid(){
+  const grid=document.getElementById("actores-grid");grid.innerHTML="";
+  ACTORES.forEach(a=>{const btn=document.createElement("button");btn.className="btn-actor";btn.style.borderColor=a.color;btn.dataset.actor=a.id;btn.innerHTML=a.icon+" "+a.label;btn.onclick=()=>selActor(a.id);grid.appendChild(btn);});
+  selActor("docente");
+}
+function selActor(id){
+  actorSeleccionado=id;
+  document.querySelectorAll(".btn-actor").forEach(btn=>{const a=getActor(btn.dataset.actor);btn.style.background=btn.dataset.actor===id?a.color:"transparent";btn.style.color=btn.dataset.actor===id?"#fff":a.color;});
+}
+
+// ── MENÚ DESPLEGABLE ──────────────────────────────────────────────────────────
+
+function sincronizarGrado(val) {
+  // Sincroniza ambos selectores de grado
+  const s1 = document.getElementById("filtro-grado");
+  const s2 = document.getElementById("filtro-grado-top");
+  if (s1) s1.value = val;
+  if (s2) s2.value = val;
+  renderTabla();
+}
+
+function abrirImportar(){toggleMenu();setTimeout(()=>document.getElementById("input-importar").click(),100);}
+
+function toggleMenu() {
+  const m = document.getElementById("menu-desplegable");
+  m.style.display = m.style.display === "none" ? "block" : "none";
+}
+
+// Cerrar menú al hacer click fuera
+document.addEventListener("click", e => {
+  const cont = document.getElementById("menu-container");
+  if (cont && !cont.contains(e.target)) {
+    const m = document.getElementById("menu-desplegable");
+    if (m) m.style.display = "none";
+  }
+});
+
+// ── AUTOCOMPLETADO ────────────────────────────────────────────────────────────
+
+function onBuscar(val) {
+  const lista = document.getElementById("autocomplete-lista");
+  renderTabla();
+  if (!val.trim() || val.length < 2) { lista.style.display="none"; return; }
+  const q = val.toLowerCase();
+  const matches = data.alumnos
+    .filter(a => a.nombre.toLowerCase().includes(q))
+    .sort((a,b) => a.nombre.localeCompare(b.nombre))
+    .slice(0, 8);
+  if (matches.length === 0) { lista.style.display="none"; return; }
+  lista.innerHTML = matches.map(a => {
+    const nom = a.nombre.replace(new RegExp("("+val.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")", "gi"),
+      "<span class='ac-match'>$1</span>");
+    return `<div class="ac-item" onclick="seleccionarSugerencia('${a.nombre.replace(/'/g,"\\'")}')">
+      ${nom} <span style="color:#aaa;font-size:11px">${a.grado}</span>
+    </div>`;
+  }).join("");
+  lista.style.display = "block";
+}
+
+function seleccionarSugerencia(nombre) {
+  document.getElementById("filtro-buscar").value = nombre;
+  document.getElementById("autocomplete-lista").style.display = "none";
+  renderTabla();
+}
+
+document.addEventListener("click", e => {
+  const ac = document.getElementById("autocomplete-lista");
+  const inp = document.getElementById("filtro-buscar");
+  if (ac && inp && !ac.contains(e.target) && e.target !== inp) {
+    ac.style.display = "none";
+  }
+});
+
+// ── ORDENAMIENTO DE COLUMNAS ──────────────────────────────────────────────────
+
+let ordenCol = "nombre";
+let ordenAsc = true;
+
+function ordenarPor(col) {
+  if (ordenCol === col) { ordenAsc = !ordenAsc; }
+  else { ordenCol = col; ordenAsc = true; }
+  renderTabla();
+}
+
+function actualizarIconosOrden() {
+  ["nombre","grado","inasistencias","estado"].forEach(col => {
+    const el = document.getElementById("ord-"+col);
+    if (!el) return;
+    if (col === ordenCol) {
+      el.textContent = ordenAsc ? " ▲" : " ▼";
+      el.style.opacity = "1";
+    } else {
+      el.textContent = " ⇅";
+      el.style.opacity = "0.3";
+    }
+  });
+}
+
+// ── SEGUIMIENTO DE INTERVENCIONES ─────────────────────────────────────────────
+
+const PASOS_SEG = [
+  { id:"nota",     icon:"📄", label:"Nota informativa enviada",  color:"#8e44ad", tipoInv:"citacion" },
+  { id:"citacion", icon:"📋", label:"Citación formal enviada",   color:"#c0392b", tipoInv:"citacion" },
+  { id:"tel",      icon:"📞", label:"Comunicación telefónica",   color:"#2980b9", tipoInv:"llamado", subOpciones:[
+    { id:"tel_establecida",   label:"Comunicación establecida",    actor:"eoe" },
+    { id:"tel_no_respondido", label:"Llamado no respondido",        actor:"eoe" },
+    { id:"tel_mensaje",       label:"Envío de mensaje",             actor:"eoe" },
+    { id:"tel_conv_mensaje",  label:"Conversación por mensaje",     actor:"eoe" },
+  ]},
+  { id:"reunion",  icon:"🤝", label:"Reunión con familia",       color:"#27ae60", tipoInv:"reunion_docente_familia", subOpciones:[
+    { id:"reunion_eoe",      label:"Reunión EOE con familia",           actor:"eoe",       tipoInv:"reunion_eoe_familia" },
+    { id:"reunion_docente",  label:"Reunión familia con docente",       actor:"docente",   tipoInv:"reunion_docente_familia" },
+    { id:"reunion_directivo",label:"Reunión familia con directivo",     actor:"directivo", tipoInv:"reunion_directivo_familia" },
+  ]},
+];
+
+let segPendiente = null; // { alumnoId, paso, activar }
+
+function toggleSeguimiento(alumnoId, paso) {
+  const seg  = (data.seguimiento||{})[alumnoId]||{};
+  const paso_obj = PASOS_SEG.find(p=>p.id===paso);
+  const activo = !!seg[paso];
+
+  // Pasos con sub-opciones (tel, reunion): siempre abren el modal para registrar
+  // El ícono muestra cuántas veces se registró (badge)
+  // Desactivar solo si no tiene sub-opciones
+  if (activo && !paso_obj?.subOpciones) {
+    if (!data.seguimiento) data.seguimiento = {};
+    if (!data.seguimiento[alumnoId]) data.seguimiento[alumnoId] = {};
+    data.seguimiento[alumnoId][paso] = false;
+    guardarData();
+    renderTabla();
+    return;
+  }
+
+  const al = data.alumnos.find(a=>a.id===alumnoId);
+  if (!paso_obj||!al) return;
+
+  segPendiente = { alumnoId, paso, subOpcion: null };
+  document.getElementById("seg-titulo").textContent = paso_obj.icon + " " + paso_obj.label;
+  document.getElementById("seg-texto").innerHTML =
+    `¿Registrar <b>${paso_obj.label}</b> para <b>${al.nombre}</b> (${al.grado})?<br>
+    Se va a agregar automáticamente como intervención en el legajo.`;
+  document.getElementById("seg-fecha").value = hoy();
+  document.getElementById("seg-obs").value = "";
+
+  // Sub-opciones para teléfono
+  const campoSub = document.getElementById("seg-campo-subopciones");
+  const contSub = document.getElementById("seg-subopciones");
+  if (paso_obj.subOpciones) {
+    const coloresReunion = {
+      reunion_eoe:      {bg:"#eafaf6", border:"#1abc9c", color:"#0e6655"},
+      reunion_docente:  {bg:"#eaf2fb", border:"#3498db", color:"#1a5276"},
+      reunion_directivo:{bg:"#fef9e7", border:"#e67e22", color:"#784212"},
+    };
+    contSub.innerHTML = paso_obj.subOpciones.map((s,i) => {
+      const estiloExtra = coloresReunion[s.id]
+        ? `background:${coloresReunion[s.id].bg};border:1px solid ${coloresReunion[s.id].border};color:${coloresReunion[s.id].color};`
+        : "background:#f5f0e8;";
+      return `<label style="display:flex;align-items:center;gap:8px;${estiloExtra}border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px">
+        <input type="radio" name="seg-sub" value="${s.id}" style="width:auto;margin:0" ${i===0?"checked":""}>
+        ${s.label}
+      </label>`;
+    }).join("");
+    // Seleccionar primera por defecto
+    contSub.querySelector("input").checked = true;
+    segPendiente.subOpcion = paso_obj.subOpciones[0].id;
+    contSub.querySelectorAll("input").forEach(inp => {
+      inp.onchange = () => { segPendiente.subOpcion = inp.value; };
+    });
+    campoSub.style.display = "block";
+  } else {
+    campoSub.style.display = "none";
+    contSub.innerHTML = "";
+  }
+
+  document.getElementById("modal-seguimiento").style.display = "flex";
+}
+
+function confirmarSeguimiento() {
+  if (!segPendiente) return;
+  const { alumnoId, paso } = segPendiente;
+  const paso_obj = PASOS_SEG.find(p=>p.id===paso);
+  const fecha = document.getElementById("seg-fecha").value || hoy();
+  const obs   = document.getElementById("seg-obs").value.trim();
+
+  // Activar ícono / incrementar contador
+  if (!data.seguimiento) data.seguimiento = {};
+  if (!data.seguimiento[alumnoId]) data.seguimiento[alumnoId] = {};
+  if (paso_obj.subOpciones) {
+    // Acumular contador
+    data.seguimiento[alumnoId][paso] = (data.seguimiento[alumnoId][paso]||0) + 1;
+  } else {
+    data.seguimiento[alumnoId][paso] = true;
+  }
+
+  // Registrar intervención en legajo
+  let desc = paso_obj.label;
+  let actorPaso = "eoe";
+  let tipoPaso = paso_obj.tipoInv;
+  if (paso_obj.subOpciones && segPendiente.subOpcion) {
+    const sub = paso_obj.subOpciones.find(s=>s.id===segPendiente.subOpcion);
+    if (sub) {
+      desc = sub.label;
+      if (sub.actor) actorPaso = sub.actor;
+      if (sub.tipoInv) tipoPaso = sub.tipoInv;
+    }
+  }
+  if (obs) desc += " — " + obs;
+  data.intervenciones.push({
+    id: uid(),
+    alumnoId,
+    fecha,
+    actor: actorPaso,
+    tipo: tipoPaso,
+    descripcion: desc,
+  });
+
+  guardarData();
+  cerrarModal("modal-seguimiento");
+  segPendiente = null;
+  renderTabla();
+  if (alumnoLegajoId === alumnoId) renderLegajo();
+  toast("✓ " + paso_obj.label + " registrada");
+}
+
+function contarInvPaso(alumnoId, paso) {
+  // Cuenta intervenciones reales asociadas a cada paso, sin depender del seguimiento guardado
+  const inv = data.intervenciones.filter(i => i.alumnoId === alumnoId);
+  if (paso === "tel")     return inv.filter(i => i.tipo === "llamado" || i.tipo === "mensaje").length;
+  if (paso === "reunion") return inv.filter(i => i.tipo === "reunion_eoe_familia" || i.tipo === "reunion_docente_familia" || i.tipo === "reunion_directivo_familia").length;
+  if (paso === "citacion")return inv.filter(i => i.tipo === "citacion").length;
+  if (paso === "nota")    return inv.filter(i => i.tipo === "citacion" && i.descripcion && i.descripcion.includes("Nota")).length;
+  return 0;
+}
+
+function seguimientoHTML(alumnoId) {
+  const seg = (data.seguimiento||{})[alumnoId] || {};
+  return PASOS_SEG.map(p => {
+    let bg, color, title, badge = "";
+    if (p.subOpciones) {
+      // Siempre contar desde intervenciones reales
+      const count = contarInvPaso(alumnoId, p.id);
+      bg    = count > 0 ? p.color : "#f0f0f0";
+      color = count > 0 ? "#fff"  : "#bbb";
+      title = p.label + " (tocar para registrar)";
+      badge = count > 0
+        ? `<sup style="font-size:8px;background:#fff;color:${p.color};border-radius:50%;width:10px;height:10px;display:inline-flex;align-items:center;justify-content:center;margin-left:-6px;margin-top:-8px;font-weight:bold">${count}</sup>`
+        : "";
+    } else {
+      // Para nota y citación: inferir desde intervenciones Y desde seguimiento guardado
+      const countInv = contarInvPaso(alumnoId, p.id);
+      const activoSeg = !!seg[p.id];
+      const activo = activoSeg || countInv > 0;
+      bg    = activo ? p.color : "#f0f0f0";
+      color = activo ? "#fff"  : "#bbb";
+      title = activo ? "✓ " + p.label + " (tocar para desmarcar)" : p.label + " (tocar para marcar)";
+    }
+    return `<span
+      onclick="event.stopPropagation();toggleSeguimiento('${alumnoId}','${p.id}')"
+      title="${title}"
+      style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:5px;background:${bg};color:${color};font-size:14px;cursor:pointer;margin-right:4px;-webkit-tap-highlight-color:transparent;touch-action:manipulation"
+    >${p.icon}${badge}</span>`;
+  }).join("");
+}
+
+// ── TABLA ─────────────────────────────────────────────────────────────────────
+
+function renderTabla(){
+  if(!escuela)return;
+  const buscar=document.getElementById("filtro-buscar").value.toLowerCase();
+  const grado=document.getElementById("filtro-grado").value;
+  const estFiltro=document.getElementById("filtro-estado")?.value||"todos";
+
+  let filtrados=data.alumnos
+    .filter(a=>grado==="todos"||a.grado===grado)
+    .filter(a=>a.nombre.toLowerCase().includes(buscar))
+    .filter(a=>estFiltro==="todos"||estado(a.id)===estFiltro);
+
+  // Ordenamiento
+  filtrados.sort((a,b)=>{
+    let va, vb;
+    if(ordenCol==="nombre"){ va=a.nombre; vb=b.nombre; }
+    else if(ordenCol==="grado"){ va=a.grado; vb=b.grado; }
+    else if(ordenCol==="inasistencias"){ va=nAus(a.id); vb=nAus(b.id); }
+    else if(ordenCol==="estado"){
+      const ord={ok:0,advertencia:1,critico:2};
+      va=ord[estado(a.id)]||0; vb=ord[estado(b.id)]||0;
+    }
+    if(va<vb) return ordenAsc?-1:1;
+    if(va>vb) return ordenAsc?1:-1;
+    return 0;
+  });
+
+  actualizarIconosOrden();
+  document.getElementById("contador-filtro").textContent=filtrados.length+" alumno/a"+(filtrados.length!==1?"s":"");
+  const empty=document.getElementById("empty-state"),tabla=document.getElementById("tabla");
+  if(filtrados.length===0){empty.style.display="block";tabla.style.display="none";empty.textContent=data.alumnos.length===0?"Todavía no hay alumnos/as. ¡Empezá agregando uno/a!":"Sin resultados.";}
+  else{empty.style.display="none";tabla.style.display="table";}
+
+  const tbody=document.getElementById("tabla-body");tbody.innerHTML="";
+  filtrados.forEach((al,i)=>{
+    const est=estado(al.id),ec=estColor(est);
+    const nTotal=nAus(al.id), nJust=nAusJustificadas(al.id), nNotif=nAusNotificables(al.id);
+    const pctAl=getPct(al.id);
+    const ult=ausenciasDe(al.id).sort((a,b)=>b.fecha.localeCompare(a.fecha))[0];
+    const tr=document.createElement("tr");
+    tr.style.background=i%2===0?"#fff":"#fafafa";
+    tr.onmouseenter=()=>tr.style.background="#f0eada";tr.onmouseleave=()=>tr.style.background=i%2===0?"#fff":"#fafafa";
+    const bBg=est==="critico"?"#fdecea":est==="advertencia"?"#fef3e2":"#eafaf1";
+    const bTxt=est==="critico"?"🔴 CRÍTICO":est==="advertencia"?"🟡 ADVERTENCIA":"🟢 NORMAL";
+    const notaBtn=pctAl>=25?`<button class="btn-mini" style="background:#7b241c" onclick="imprimirNota('${al.id}','citacion')">📄 Citación</button>`:pctAl>=20?`<button class="btn-mini" style="background:#8e44ad" onclick="imprimirNota('${al.id}','comunicacion')">📄 Nota</button>`:"";
+
+    // Celda inasistencias: total + desglose si hay justificadas
+    const justBadge = nJust > 0
+      ? `<div style="font-size:10px;margin-top:2px">
+           <span style="color:#27ae60;font-weight:bold">📋 ${nJust} c/certificado</span>
+           <span style="color:#aaa"> · ${nNotif} s/cert.</span>
+         </div>`
+      : "";
+
+    // Última ausencia + días transcurridos
+    let ultHtml = `<span style="color:#ccc">—</span>`;
+    if (ult) {
+      const diasDesde = Math.floor((new Date() - new Date(ult.fecha+"T12:00:00")) / (1000*60*60*24));
+      const diasTxt = diasDesde === 0 ? "hoy" : diasDesde === 1 ? "ayer" : `hace ${diasDesde} días`;
+      const diasColor = diasDesde <= 7 ? "#c0392b" : diasDesde <= 30 ? "#e67e22" : "#27ae60";
+      ultHtml = `
+        <div>${fmtF(ult.fecha)} <span style="font-size:11px;color:${diasColor};font-weight:bold">(${diasTxt})</span></div>
+        <div style="font-size:11px;color:${getMot(ult.motivo).color}">${getMot(ult.motivo).label}</div>`;
+    }
+
+    tr.innerHTML=`
+      <td style="padding:11px 14px;font-weight:bold">${al.nombre}${(data.inscripcionDesde||{})[al.id]?` <span title="Inscripto desde ${fmtF((data.inscripcionDesde||{})[al.id])}" style="color:#1abc9c;font-size:10px;font-weight:bold">📅</span>`:""} ${(data.observaciones||{})[al.id]?` <span title="${(data.observaciones[al.id]||'').replace(/"/g,'&quot;')}" style="color:#f39c12;font-size:11px;cursor:help">📝</span>`:""}</td>
+      <td style="padding:11px 14px;color:#666">${al.grado}</td>
+      <td style="padding:11px 14px">
+        <span style="font-weight:bold;font-size:18px;color:${ec}">${nTotal}</span>
+        ${justBadge}
+      </td>
+      <td style="padding:11px 14px"><span class="badge-estado" style="background:${bBg};color:${ec};border-color:${ec}">${bTxt}</span><div style="margin-top:4px;display:flex;gap:2px;align-items:center">${seguimientoHTML(al.id)}</div><div style="margin-top:2px">${tendenciaHTML(al.id)}</div></td>
+      <td style="padding:11px 14px;color:#777;font-size:13px">${ultHtml}</td>
+      <td style="padding:11px 14px"><div class="acciones"><button class="btn-mini" style="background:#2c3e50" onclick="abrirLegajo('${al.id}')">Ver</button><button class="btn-mini" style="background:#c0392b" onclick="abrirAusencia('${al.id}')">+ Falta</button>${notaBtn}<button class="btn-mini" style="background:#bbb" onclick="pedirBaja('${al.id}')">✕</button></div></td>`;
+    tbody.appendChild(tr);
+  });
+  actualizarStats();
+}
+
+function actualizarStats(){
+  document.getElementById("stat-total").textContent=data.alumnos.length;
+  document.getElementById("stat-adv").textContent=data.alumnos.filter(a=>estado(a.id)==="advertencia").length;
+  document.getElementById("stat-crit").textContent=data.alumnos.filter(a=>estado(a.id)==="critico").length;
+  renderAlertas();renderEstadisticas();
+}
+
+function ultimaIntervTel(alumnoId) {
+  // Devuelve la última intervención telefónica del alumno
+  const TIPOS_TEL = ["llamado","mensaje"];
+  const invs = data.intervenciones
+    .filter(i => i.alumnoId === alumnoId && TIPOS_TEL.includes(i.tipo))
+    .sort((a,b) => b.fecha.localeCompare(a.fecha));
+  return invs[0] || null;
+}
+
+function badgeTel(inv) {
+  // Genera el badge y color según la descripción de la última intervención tel
+  const desc = inv.descripcion || "";
+  const diasDesde = Math.floor((new Date() - new Date(inv.fecha+"T12:00:00")) / (1000*60*60*24));
+  const cuandoTxt = diasDesde === 0 ? "hoy" : diasDesde === 1 ? "ayer" : `hace ${diasDesde} días`;
+  if (desc.includes("no respondido") || desc.includes("No respondido")) {
+    return { texto: `📞 Llamado no respondido (${cuandoTxt})`, bg:"#eaf3fb", color:"#1a5276", border:"#2980b9" };
+  }
+  if (desc.includes("Envío de mensaje") || desc.includes("nvío de mensaje")) {
+    return { texto: `💬 Mensaje sin respuesta (${cuandoTxt})`, bg:"#eaf3fb", color:"#1a5276", border:"#2980b9" };
+  }
+  if (desc.includes("Conversación") || desc.includes("conversación")) {
+    return { texto: `💬 Conversación por mensaje (${cuandoTxt})`, bg:"#eafaf1", color:"#1e8449", border:"#27ae60" };
+  }
+  if (desc.includes("establecida") || desc.includes("Establecida")) {
+    return { texto: `📞 Comunicación establecida (${cuandoTxt})`, bg:"#eafaf1", color:"#1e8449", border:"#27ae60" };
+  }
+  return { texto: `📞 Contacto (${cuandoTxt})`, bg:"#eaf3fb", color:"#1a5276", border:"#2980b9" };
+}
+
+function ultimaIntervReunion(alumnoId) {
+  const TIPOS_REU = ["reunion_eoe_familia","reunion_docente_familia","reunion_directivo_familia"];
+  const invs = data.intervenciones
+    .filter(i => i.alumnoId === alumnoId && TIPOS_REU.includes(i.tipo))
+    .sort((a,b) => b.fecha.localeCompare(a.fecha));
+  return invs[0] || null;
+}
+
+function renderAlertas(){
+  const gradoFiltro=document.getElementById("filtro-grado")?.value||"todos";
+  const panel=document.getElementById("panel-alertas"),lista=document.getElementById("lista-alertas");
+  if(!panel||!lista)return;
+  const enRiesgo=data.alumnos
+    .filter(a=>gradoFiltro==="todos"||a.grado===gradoFiltro)
+    .filter(a=>getPct(a.id)>=20)
+    .sort((a,b)=>getPct(b.id)-getPct(a.id));
+  if(enRiesgo.length===0){panel.style.display="none";return;}
+  panel.style.display="block";
+  alertasExpandidas = false;
+  lista.innerHTML=enRiesgo.map(al=>{
+    const pct=getPct(al.id).toFixed(1);
+    const nNotif=nAusNotificables(al.id), nJust=nAusJustificadas(al.id);
+    const esCit=getPct(al.id)>=25;
+    const seg=(data.seguimiento||{})[al.id]||{};
+
+    // Última intervención de cada tipo
+    const invReunion  = ultimaIntervReunion(al.id);
+    const invTel      = ultimaIntervTel(al.id);
+    const tieneCitacion = contarInvPaso(al.id,"citacion") > 0 || !!seg.citacion;
+    const tieneNota     = !!seg.nota;
+
+    // Badge según última intervención (prioridad: reunión > citación > nota > tel > nada)
+    let estadoBadge = "";
+    let borderColor = "#c0392b";
+    let bgColor = "#fdecea";
+
+    if (invReunion) {
+      // Mostrar qué tipo de reunión fue y cuándo
+      const diasDesde = Math.floor((new Date() - new Date(invReunion.fecha+"T12:00:00")) / (1000*60*60*24));
+      const cuandoTxt = diasDesde===0?"hoy":diasDesde===1?"ayer":`hace ${diasDesde} días`;
+      const desc = invReunion.descripcion || "Reunión con familia";
+      estadoBadge = `<span style="background:#eafaf1;color:#1e8449;border:1px solid #27ae60;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:bold">✅ ${desc} (${cuandoTxt})</span>`;
+      borderColor = "#27ae60"; bgColor = "#eafaf1";
+    } else if (tieneCitacion) {
+      estadoBadge = `<span style="background:#fef9e7;color:#9a7d0a;border:1px solid #f39c12;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:bold">📋 Citación enviada</span>`;
+      borderColor = "#f39c12"; bgColor = "#fef9e7";
+    } else if (tieneNota) {
+      estadoBadge = `<span style="background:#f5eef8;color:#6c3483;border:1px solid #8e44ad;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:bold">📄 Nota enviada</span>`;
+      borderColor = "#8e44ad"; bgColor = "#f5eef8";
+    } else if (invTel) {
+      // Badge específico según la última intervención telefónica
+      const b = badgeTel(invTel);
+      estadoBadge = `<span style="background:${b.bg};color:${b.color};border:1px solid ${b.border};border-radius:10px;padding:1px 8px;font-size:11px;font-weight:bold">${b.texto}</span>`;
+      borderColor = b.border; bgColor = b.bg;
+    } else if (esCit) {
+      estadoBadge = `<span style="background:#fadbd8;color:#7b241c;border:1px solid #c0392b;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:bold">⚠️ Requiere citación</span>`;
+    } else {
+      estadoBadge = `<span style="background:#fdecea;color:#c0392b;border:1px solid #e74c3c;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:bold">⚠️ Requiere nota</span>`;
+    }
+
+    const justAlert = nJust>0 ? `<span style="color:#27ae60;font-size:11px">📋 ${nJust} c/cert.</span>` : "";
+    const btn = invReunion ? "" :
+      esCit ? `<button class="btn-mini" style="background:#7b241c" onclick="imprimirNota('${al.id}','citacion')">📄 Citación</button>` :
+              `<button class="btn-mini" style="background:#8e44ad" onclick="imprimirNota('${al.id}','comunicacion')">📄 Nota</button>`;
+
+    return `<div style="background:${bgColor};border:1px solid ${borderColor};border-left:4px solid ${borderColor};border-radius:6px;padding:5px 10px;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px">
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:bold;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          ${al.nombre} <span style="color:#888;font-size:11px;font-weight:normal">${al.grado}</span>
+          ${estadoBadge}
+        </div>
+        <div style="font-size:12px;color:#444;margin-top:2px">
+          <span style="font-size:15px;font-weight:bold;color:${borderColor}">${nNotif}</span> inasist. = <b>${pct}%</b>
+          ${justAlert}
+        </div>
+      </div>
+      ${btn?`<div style="flex-shrink:0">${btn}</div>`:""}
+    </div>`;
+  }).join("");
+  aplicarLimiteAlertas();
+}
+
+function renderEstadisticas(){
+  const panel=document.getElementById("panel-estadisticas"),cont=document.getElementById("est-franjas");
+  if(!panel||!cont)return;
+  const gradoFiltro=document.getElementById("filtro-grado")?.value||"todos";
+  const alumnosFiltrados=data.alumnos.filter(a=>gradoFiltro==="todos"||a.grado===gradoFiltro);
+  if(alumnosFiltrados.length===0){panel.style.display="none";return;}
+  panel.style.display="block";
+  const tituloExtra=gradoFiltro!=="todos"?` — ${gradoFiltro}`:"";
+  document.querySelector(".est-titulo").childNodes[0].textContent="📊 DISTRIBUCIÓN DE AUSENTISMO"+tituloExtra+" ";
+  const franjas=[
+    {label:"Menos de 15%",min:0,max:15,color:"#27ae60",bg:"#eafaf1",desc:"Asistencia regular"},
+    {label:"Entre 15%-20%",min:15,max:20,color:"#e67e22",bg:"#fef3e2",desc:"Zona de atención"},
+    {label:"Entre 20%-25%",min:20,max:25,color:"#c0392b",bg:"#fdecea",desc:"Nota sin citación"},
+    {label:"Más de 25% ⚠️",min:25,max:999,color:"#7b241c",bg:"#fadbd8",desc:"Nota con citación"},
+  ];
+  cont.innerHTML=franjas.map(f=>{
+    const count=alumnosFiltrados.filter(a=>{const p=getPct(a.id);return p>=f.min&&p<f.max;}).length;
+    return`<div class="est-franja" style="background:${f.bg};border-top-color:${f.color}"><div class="est-franja-val" style="color:${f.color}">${count}</div><div class="est-franja-lbl">${f.label}</div><div style="font-size:10px;color:#999;margin-top:2px">${f.desc}</div></div>`;
+  }).join("");
+}
+
+// ── LEGAJO ────────────────────────────────────────────────────────────────────
+
+function abrirLegajo(id){
+  alumnoLegajoId=id;
+  renderLegajo();
+  setTab("ausencias");
+  // Cargar observación guardada
+  const obs = document.getElementById("leg-observaciones");
+  if (obs) obs.value = (data.observaciones||{})[id] || "";
+  document.getElementById("modal-legajo").style.display="flex";
+}
+
+function guardarObservacion(){
+  const obs = document.getElementById("leg-observaciones")?.value||"";
+  if (!data.observaciones) data.observaciones={};
+  if (obs.trim()) data.observaciones[alumnoLegajoId]=obs;
+  else delete data.observaciones[alumnoLegajoId];
+  guardarData();
+}
+
+function renderLegajo(){
+  const al=data.alumnos.find(a=>a.id===alumnoLegajoId);if(!al)return;
+  const aus=ausenciasDe(al.id).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const inv=intervencionesDe(al.id).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const est=estado(al.id),ec=estColor(est);
+  document.getElementById("leg-nombre").textContent=al.nombre;
+  const desdeAl=(data.inscripcionDesde||{})[al.id];
+  document.getElementById("leg-grado").innerHTML="Grado: <b>"+al.grado+"</b>"+(desdeAl?` <span style="background:#eafaf1;color:#1abc9c;border:1px solid #1abc9c;border-radius:10px;padding:1px 9px;font-size:11px;font-weight:bold">📅 Inscripto desde ${fmtF(desdeAl)}</span>`:"");
+  const nTotal=aus.length, nJust=nAusJustificadas(al.id), nNotif=nAusNotificables(al.id);
+  document.getElementById("leg-mini-stats").innerHTML=`
+    <div class="mini-stat" style="border-top-color:${ec};border-color:${ec}22">
+      <div class="mini-stat-val" style="color:${ec}">${nTotal}</div>
+      <div class="mini-stat-lbl">TOTAL INASISTENCIAS</div>
+      ${nJust>0?`<div style="font-size:10px;color:#27ae60;margin-top:2px">📋 ${nJust} c/certificado</div>`:""}
+    </div>
+    ${nJust>0?`<div class="mini-stat" style="border-top-color:#c0392b;border-color:#c0392b22">
+      <div class="mini-stat-val" style="color:#c0392b">${nNotif}</div>
+      <div class="mini-stat-lbl">SIN CERTIFICADO</div>
+      <div style="font-size:10px;color:#aaa;margin-top:2px">cuentan para notif.</div>
+    </div>`:""}
+    <div class="mini-stat" style="border-top-color:#3498db;border-color:#3498db22"><div class="mini-stat-val" style="color:#3498db">${inv.length}</div><div class="mini-stat-lbl">INTERVENCIONES</div></div>`;
+  document.getElementById("tab-btn-ausencias").textContent="📅 Ausencias ("+aus.length+")";
+  document.getElementById("tab-btn-intervenciones").textContent="📋 Intervenciones ("+inv.length+")";
+  const laEl=document.getElementById("leg-lista-ausencias");
+  laEl.innerHTML=aus.length===0?'<p style="color:#bbb;text-align:center;padding:16px">Sin ausencias registradas</p>'
+    :'<div class="lista-items">'+aus.map(a=>{const m=getMot(a.motivo);return`<div class="item-fila" style="border-left-color:${m.color}"><div class="item-fila-contenido"><span style="font-weight:bold;margin-right:8px">${fmtF(a.fecha)}</span><span style="color:${m.color};font-size:12px;font-weight:bold">${m.label}</span>${a.observacion?`<div style="font-size:12px;color:#888;margin-top:2px">${a.observacion}</div>`:""}</div><button class="btn-del-item" onclick="eliminarAusencia('${a.id}')">✕</button></div>`;}).join("")+'</div>';
+  const liEl=document.getElementById("leg-lista-intervenciones");
+  liEl.innerHTML=inv.length===0?'<p style="color:#bbb;text-align:center;padding:16px">Sin intervenciones registradas</p>'
+    :'<div class="lista-items">'+inv.map(i=>{const actor=getActor(i.actor),tipo=getTipo(i.tipo);return`<div class="item-fila" style="border-left-color:${actor.color}"><div class="item-fila-contenido"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px"><span style="font-size:18px">${actor.icon}</span><span style="color:${actor.color};font-size:12px;font-weight:bold">${actor.label}</span><span style="font-size:11px;background:#eee;border-radius:10px;padding:1px 8px;color:#555">${tipo.label}</span><span style="font-size:11px;color:#aaa;margin-left:auto">${fmtF(i.fecha)}</span></div><div style="font-size:13px;color:#444">${i.descripcion}</div></div><button class="btn-del-item" onclick="eliminarIntervencion('${i.id}')">✕</button></div>`;}).join("")+'</div>';
+}
+
+function setTab(tab){
+  ["ausencias","intervenciones","evolucion","calendario","impacto"].forEach(t=>{
+    const el=document.getElementById("tab-"+t);
+    const btn=document.getElementById("tab-btn-"+t);
+    if(el) el.style.display=t===tab?"block":"none";
+    if(btn) btn.className="tab-btn"+(t===tab?" activo":"");
+  });
+  if(tab==="evolucion")renderEvolucion(alumnoLegajoId);
+  if(tab==="calendario")renderCalendario(alumnoLegajoId);
+  if(tab==="impacto")renderImpacto(alumnoLegajoId);
+}
+
+function eliminarAusencia(id){data.ausencias=data.ausencias.filter(a=>a.id!==id);guardarData();renderTabla();renderLegajo();toast("Ausencia eliminada");}
+function eliminarIntervencion(id){data.intervenciones=data.intervenciones.filter(i=>i.id!==id);guardarData();renderTabla();renderLegajo();toast("Intervención eliminada");}
+
+// ── ACCIONES ──────────────────────────────────────────────────────────────────
+
+function abrirModalAlumno(){document.getElementById("f-alumno-nombre").value="";document.getElementById("f-alumno-grado").value="";document.getElementById("modal-alumno").style.display="flex";setTimeout(()=>document.getElementById("f-alumno-nombre").focus(),50);}
+function guardarAlumno(){const nombre=document.getElementById("f-alumno-nombre").value.trim(),grado=document.getElementById("f-alumno-grado").value;if(!nombre||!grado)return;data.alumnos.push({id:uid(),nombre,grado});guardarData();cerrarModal("modal-alumno");renderTabla();toast("Alumno/a agregado/a ✓");}
+
+// ── SELECTOR DE DÍAS SUELTOS ──────────────────────────────────────────────────
+
+let modoFecha = "rango";
+let diasSueltosSeleccionados = new Set();
+let calAusMes = new Date().getMonth();
+let calAusAnio = new Date().getFullYear();
+
+function setModoFecha(modo) {
+  modoFecha = modo;
+  document.getElementById("modo-rango").style.display   = modo==="rango"   ? "block" : "none";
+  document.getElementById("modo-sueltos").style.display = modo==="sueltos" ? "block" : "none";
+  document.getElementById("tab-modo-rango").style.background   = modo==="rango"   ? "#1a1a2e" : "#f5f0e8";
+  document.getElementById("tab-modo-rango").style.color        = modo==="rango"   ? "#fff"    : "#888";
+  document.getElementById("tab-modo-sueltos").style.background = modo==="sueltos" ? "#1a1a2e" : "#f5f0e8";
+  document.getElementById("tab-modo-sueltos").style.color      = modo==="sueltos" ? "#fff"    : "#888";
+  if (modo==="sueltos") renderCalAus();
+  actualizarPreview();
+}
+
+function mesCalAus(dir) {
+  calAusMes += dir;
+  if (calAusMes > 11) { calAusMes=0; calAusAnio++; }
+  if (calAusMes < 0)  { calAusMes=11; calAusAnio--; }
+  renderCalAus();
+}
+
+function renderCalAus() {
+  const titulo = document.getElementById("cal-aus-titulo");
+  const grid   = document.getElementById("cal-aus-grid");
+  if (!titulo||!grid) return;
+  titulo.textContent = MESES[calAusMes] + " " + calAusAnio;
+  const primerDia = new Date(calAusAnio, calAusMes, 1).getDay();
+  const offset    = primerDia===0 ? 6 : primerDia-1;
+  const diasEnMes = new Date(calAusAnio, calAusMes+1, 0).getDate();
+  const DIAS_SEM  = ["Lu","Ma","Mi","Ju","Vi","Sa","Do"];
+  let html = `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center">`;
+  DIAS_SEM.forEach(d => { html+=`<div style="font-size:10px;font-weight:bold;color:#aaa;padding:2px 0">${d}</div>`; });
+  for (let i=0; i<offset; i++) html+=`<div></div>`;
+  const alumnoId = document.getElementById("f-aus-alumno")?.value;
+  const al = alumnoId ? data.alumnos.find(a=>a.id===alumnoId) : null;
+  for (let dia=1; dia<=diasEnMes; dia++) {
+    const fecha  = calAusAnio+"-"+String(calAusMes+1).padStart(2,"0")+"-"+String(dia).padStart(2,"0");
+    const diaSem = new Date(calAusAnio, calAusMes, dia).getDay();
+    const esFS   = diaSem===0||diaSem===6;
+    const esDSC  = (data.diasSinClases||[]).some(d=>d.fecha===fecha&&(d.alcance==="todos"||(al&&d.grado===al.grado)));
+    const sel    = diasSueltosSeleccionados.has(fecha);
+    let bg,color,cursor,borde;
+    if (esFS||esDSC)    { bg="#f0f0f0";  color="#ccc";  cursor="default"; borde="1px solid #eee"; }
+    else if (sel)       { bg="#c0392b";  color="#fff";  cursor="pointer"; borde="2px solid #922b21"; }
+    else                { bg="#fff";     color="#333";  cursor="pointer"; borde="1px solid #ddd"; }
+    const onclick = (!esFS&&!esDSC) ? `onclick="toggleDiaSuelto('${fecha}')"` : "";
+    html+=`<div ${onclick} style="padding:5px 2px;border-radius:5px;background:${bg};color:${color};cursor:${cursor};border:${borde};font-size:12px;font-weight:${sel?"bold":"normal"}">${dia}</div>`;
+  }
+  html+=`</div>`;
+  grid.innerHTML=html;
+  actualizarResumenSueltos();
+}
+
+function toggleDiaSuelto(fecha) {
+  if (diasSueltosSeleccionados.has(fecha)) diasSueltosSeleccionados.delete(fecha);
+  else diasSueltosSeleccionados.add(fecha);
+  renderCalAus();
+  actualizarPreview();
+}
+
+function actualizarResumenSueltos() {
+  const el=document.getElementById("dias-sueltos-seleccionados");
+  if(!el)return;
+  const sorted=[...diasSueltosSeleccionados].sort();
+  if(sorted.length===0){el.innerHTML=`<span style="color:#bbb">Tocá los días que faltó</span>`;return;}
+  el.innerHTML=`<span style="color:#c0392b;font-weight:bold">✓ ${sorted.length} día${sorted.length>1?"s":""} seleccionado${sorted.length>1?"s":""}:</span> `+sorted.map(f=>fmtF(f)).join(", ");
+}
+
+// ── ACCIONES ─────────────────────────────────────────────────────────────────
+
+function abrirAusencia(alumnoId){
+  poblarGradosFiltroModal("aus");
+  document.getElementById("f-aus-buscar").value="";
+  document.getElementById("f-aus-grado-filtro").value="todos";
+  filtrarAlumnosModal("aus");
+  if(alumnoId){
+    const al=data.alumnos.find(a=>a.id===alumnoId);
+    if(al){
+      document.getElementById("f-aus-grado-filtro").value=al.grado;
+      filtrarAlumnosModal("aus");
+      document.getElementById("f-aus-alumno").value=alumnoId;
+      document.getElementById("f-aus-buscar").value=al.nombre+" ("+al.grado+")";
+    }
+  }
+  // Resetear ambos modos
+  diasSueltosSeleccionados.clear();
+  calAusMes=new Date().getMonth(); calAusAnio=new Date().getFullYear();
+  setModoFecha("rango");
+  document.getElementById("f-aus-desde").value=hoy();
+  document.getElementById("f-aus-hasta").value=hoy();
+  document.getElementById("f-aus-motivo").value="enfermedad";
+  document.getElementById("f-aus-obs").value="";
+  actualizarPreview();
+  document.getElementById("modal-ausencia").style.display="flex";
+}
+function abrirAusenciaDesdeLegajo(){cerrarModal("modal-legajo");abrirAusencia(alumnoLegajoId);}
+
+function actualizarPreview(){
+  const prev=document.getElementById("preview-dias"),btn=document.getElementById("btn-guardar-aus");
+  if(!prev||!btn)return;
+  let dias=[];
+  if(modoFecha==="rango"){
+    const desde=document.getElementById("f-aus-desde")?.value,hasta=document.getElementById("f-aus-hasta")?.value;
+    if(!desde||!hasta){prev.innerHTML="";return;}
+    dias=diasHabilesRango(desde,hasta);
+  } else {
+    dias=[...diasSueltosSeleccionados].sort();
+  }
+  if(dias.length>0){
+    prev.innerHTML=`<div class="preview-ok">📅 Se registrarán <b>${dias.length}</b> día${dias.length>1?"s":""} hábil${dias.length>1?"es":""}</div>`;
+    btn.disabled=false;
+  } else {
+    prev.innerHTML=`<div class="preview-err">⚠️ ${modoFecha==="rango"?"El rango no incluye días hábiles":"Seleccioná al menos un día"}</div>`;
+    btn.disabled=true;
+  }
+}
+
+function guardarAusencia(){
+  const alumnoId=document.getElementById("f-aus-alumno").value;
+  const motivo=document.getElementById("f-aus-motivo").value;
+  const obs=document.getElementById("f-aus-obs").value.trim();
+  if(!alumnoId)return;
+  let dias=[];
+  if(modoFecha==="rango"){
+    const desde=document.getElementById("f-aus-desde").value,hasta=document.getElementById("f-aus-hasta").value;
+    dias=diasHabilesRango(desde,hasta);
+  } else {
+    dias=[...diasSueltosSeleccionados].sort();
+  }
+  if(!dias.length)return;
+  dias.forEach(fecha=>data.ausencias.push({id:uid(),alumnoId,fecha,motivo,observacion:obs}));
+  diasSueltosSeleccionados.clear();
+  guardarData();cerrarModal("modal-ausencia");renderTabla();
+  if(alumnoLegajoId===alumnoId)renderLegajo();
+  toast(dias.length+" día"+(dias.length>1?"s":"")+" registrado"+(dias.length>1?"s":"")+" ✓");
+}
+
+function abrirIntervencion(alumnoId){
+  poblarGradosFiltroModal("inv");
+  document.getElementById("f-inv-buscar").value="";
+  document.getElementById("f-inv-grado-filtro").value="todos";
+  filtrarAlumnosModal("inv");
+  if(alumnoId){
+    const al=data.alumnos.find(a=>a.id===alumnoId);
+    if(al){
+      document.getElementById("f-inv-grado-filtro").value=al.grado;
+      filtrarAlumnosModal("inv");
+      document.getElementById("f-inv-alumno").value=alumnoId;
+      document.getElementById("f-inv-buscar").value=al.nombre+" ("+al.grado+")";
+    }
+  }
+  document.getElementById("f-inv-fecha").value=hoy();
+  document.getElementById("f-inv-desc").value="";
+  selActor("docente");
+  document.getElementById("modal-intervencion").style.display="flex";
+}
+function abrirIntervencionDesdeLegajo(){cerrarModal("modal-legajo");abrirIntervencion(alumnoLegajoId);}
+
+function guardarIntervencion(){
+  const alumnoId=document.getElementById("f-inv-alumno").value,fecha=document.getElementById("f-inv-fecha").value,tipo=document.getElementById("f-inv-tipo").value,desc=document.getElementById("f-inv-desc").value.trim();
+  if(!alumnoId||!desc)return;
+  data.intervenciones.push({id:uid(),alumnoId,fecha,actor:actorSeleccionado,tipo,descripcion:desc});
+  guardarData();cerrarModal("modal-intervencion");renderTabla();if(alumnoLegajoId===alumnoId)renderLegajo();toast("Intervención registrada ✓");
+}
+
+function pedirBaja(id){alumnoEliminarId=id;const al=data.alumnos.find(a=>a.id===id);document.getElementById("baja-texto").innerHTML="¿Eliminás a <b>"+al.nombre+"</b> y todos sus registros? Esta acción no se puede deshacer.";document.getElementById("modal-baja").style.display="flex";}
+function confirmarBaja(){
+  const id=alumnoEliminarId;
+  data.alumnos=data.alumnos.filter(a=>a.id!==id);data.ausencias=data.ausencias.filter(a=>a.alumnoId!==id);data.intervenciones=data.intervenciones.filter(i=>i.alumnoId!==id);
+  if(alumnoLegajoId===id)alumnoLegajoId=null;
+  guardarData();cerrarModal("modal-baja");renderTabla();toast("Alumno/a eliminado/a");
+}
+
+// ── EXPORTAR / IMPORTAR ───────────────────────────────────────────────────────
+
+function exportarDatos(){
+  const backup={escuela:escuela.id,fecha:new Date().toISOString(),version:1,data};
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");
+  a.href=url;a.download="ausentismo_"+escuela.id+"_"+new Date().toISOString().split("T")[0]+".json";
+  a.click();URL.revokeObjectURL(url);toast("✓ Copia exportada correctamente");
+}
+
+function importarDatos(event){
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const backup=JSON.parse(e.target.result);
+      if(!backup.data||!backup.data.alumnos){toast("❌ Archivo no válido");return;}
+      const escuelaNombre=ESCUELAS.find(es=>es.id===backup.escuela)?.label||backup.escuela;
+      const fechaBackup=backup.fecha?backup.fecha.split("T")[0]:"fecha desconocida";
+      dataPendienteImportar=backup.data;
+      document.getElementById("imp-detalle").innerHTML=`Archivo: <b>${file.name}</b><br>Escuela: <b>${escuelaNombre}</b><br>Fecha: <b>${fechaBackup}</b><br>Alumnos: <b>${backup.data.alumnos.length}</b> · Ausencias: <b>${backup.data.ausencias.length}</b>${backup.escuela!==escuela.id?'<br><span style="color:#e67e22">⚠️ Backup de otra escuela</span>':""}`;
+      document.getElementById("modal-importar").style.display="flex";
+    }catch{toast("❌ No se pudo leer el archivo");}
+    event.target.value="";
+  };
+  reader.readAsText(file);
+}
+
+function confirmarImportar(){
+  if(!dataPendienteImportar)return;
+  data={alumnos:dataPendienteImportar.alumnos||[],ausencias:dataPendienteImportar.ausencias||[],intervenciones:dataPendienteImportar.intervenciones||[],diasHabilesMes:dataPendienteImportar.diasHabilesMes||{},diasSinClases:dataPendienteImportar.diasSinClases||[],observaciones:dataPendienteImportar.observaciones||{},seguimiento:dataPendienteImportar.seguimiento||{},inscripcionDesde:dataPendienteImportar.inscripcionDesde||{},intervencionesGrupales:dataPendienteImportar.intervencionesGrupales||[]};
+  // Migrar intervenciones importadas
+  data.intervenciones=data.intervenciones.map(i=>
+    (i.actor==="eoe"&&i.tipo==="reunion_docente_familia")
+      ?{...i,tipo:"reunion_eoe_familia",descripcion:(i.descripcion||"").replace("Reunión docente con familia","Reunión EOE con familia").replace("Reunión con familia concretada","Reunión EOE con familia")}
+      :i
+  );
+  guardarData();cerrarModal("modal-importar");renderTabla();dataPendienteImportar=null;toast("✓ Datos importados correctamente");
+}
+
+// ── NOTAS IMPRIMIBLES ─────────────────────────────────────────────────────────
+
+function notaHTML(tipo){
+  const cab=`<div style="text-align:center;border-bottom:1px solid #aaa;padding-bottom:4px;margin-bottom:6px"><div style="font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:1px">${escuela.nombreCompleto}</div><div style="font-size:9px;color:#555">${escuela.subNota}</div></div><div style="font-size:9px;text-align:right;margin-bottom:4px">Fecha: ___________</div>`;
+  const firmas=`<div style="display:flex;justify-content:space-around;margin-top:8px"><div style="text-align:center;font-size:9px"><div style="height:18px"></div><div style="border-top:1px solid #333;width:130px;margin:0 auto 2px;padding-top:3px">Docente a cargo</div></div><div style="text-align:center;font-size:9px"><div style="height:18px"></div><div style="border-top:1px solid #333;width:130px;margin:0 auto 2px;padding-top:3px">Orientador/a Social</div></div></div>`;
+  const marcNorm=`<div style="margin-top:6px;font-size:8px;color:#777;border-top:1px solid #eee;padding-top:4px"><i>Marco normativo: Ley de Educación Provincial N° 13688 art. 91 — obligación de los adultos responsables de garantizar la concurrencia del/la estudiante; Res. 1057/14 DGCyE — los alumnos deben registrar el 80% de asistencia de los días efectivos de clase; Res. 736/12 DGCyE — criterios institucionales de seguimiento de trayectorias educativas discontinuas.</i></div>`;
+
+  if(tipo==="comunicacion")return`<div class="nota-compacta">${cab}
+    <p style="font-size:10px;line-height:1.5;margin-bottom:6px">
+      Por medio de la presente, nos comunicamos con la familia para informarles que el/la estudiante
+      <b>______________________________</b>, de <b>_____</b>, registra a la fecha <b>____</b> inasistencias,
+      lo que equivale al <b>____</b>% de los días hábiles de clase transcurridos en el presente ciclo lectivo.<br><br>
+      La Resolución N° 1057/14 de la DGCyE establece que los/las alumnos/as deben registrar el 80% de asistencia
+      de los días efectivos de clase. A su vez, la Ley de Educación Provincial N° 13688 en su artículo 91
+      establece como obligación de los padres, madres o tutores garantizar la concurrencia de sus hijos/as
+      al establecimiento escolar.<br><br>
+      Desde la institución acompañamos la trayectoria educativa de cada estudiante y estamos disponibles
+      para dialogar ante cualquier dificultad que pudiera estar afectando la concurrencia regular.
+      Los invitamos a comunicarse con nosotros a través del cuaderno de comunicaciones.
+    </p>
+    ${firmas}
+    ${marcNorm}
+    <div style="border-top:1px solid #ccc;margin-top:7px;padding-top:5px;font-size:9px;line-height:1.8">
+      He recibido la presente y quedo notificado/a de su contenido.<br>
+      Firma: _________________________ &nbsp;&nbsp; Fecha: ___________
+    </div></div>`;
+
+  return`<div class="nota-compacta">${cab}
+    <p style="font-size:10px;line-height:1.5;margin-bottom:4px">
+      Por medio de la presente, nos comunicamos con la familia para informarles que el/la estudiante
+      <b>______________________________</b>, de <b>_____</b>, registra <b>____</b> inasistencias en el
+      presente ciclo lectivo, equivalentes al <b>____</b>% de los días hábiles transcurridos.<br><br>
+      En virtud de lo establecido por la Ley de Educación Provincial N° 13688, art. 91, que determina
+      la obligación de los adultos responsables de asegurar la concurrencia de los/las estudiantes al
+      establecimiento escolar, y la Resolución N° 1057/14 DGCyE, que fija en el 80% el porcentaje mínimo
+      de asistencia requerido, la institución advierte que la situación descripta compromete la regularidad
+      de la trayectoria educativa del/la estudiante.<br><br>
+      En el marco de la Resolución N° 736/12 DGCyE y de los criterios institucionales de seguimiento
+      y acompañamiento, <b>convocamos a la familia a una entrevista con el Equipo de Orientación Escolar</b>
+      a fin de conocer conjuntamente la situación y acordar estrategias que favorezcan el retorno a la
+      asistencia regular:
+    </p>
+    <p style="font-size:10px;line-height:1.7;margin-bottom:3px">Día: _________________________ &nbsp;&nbsp; Hora: ________ hs.</p>
+    <div style="border:1px solid #aaa;border-radius:3px;padding:4px 7px;font-size:9px;line-height:1.7;margin-bottom:3px">
+      <b>✅ Opción A — Confirmo asistencia en la fecha indicada</b><br>
+      Firma: _________________________ &nbsp;&nbsp; Fecha: ___________
+    </div>
+    <div style="border:1px solid #aaa;border-radius:3px;padding:4px 7px;font-size:9px;line-height:1.6">
+      <b>Opción B — No puedo asistir en esa fecha.</b> Notifíquelo por cuaderno indicando disponibilidad. La nueva fecha será confirmada por la institución.<br>
+      Motivo: _________________<br>
+      Días posibles: _________________________ &nbsp;&nbsp; Franja horaria: _________________<br>
+      Firma: _________________________ &nbsp;&nbsp; Fecha: ___________
+    </div>
+    ${firmas}
+    ${marcNorm}
+  </div>`;
+}
+
+function imprimirNota(alumnoId,tipo){
+  if(!tipo)tipo=getPct(alumnoId)>=25?"citacion":"comunicacion";
+  const nota=notaHTML(tipo);
+  const sep=`<div style="border-top:1px dashed #aaa;margin:4px 0;font-size:7px;color:#aaa;text-align:center">✂ ─────────────────────────────────────────────────────────</div>`;
+  const cant=tipo==="comunicacion"?4:3;
+  const tituloNota=tipo==="comunicacion"?"Nota informativa":"Nota con citación";
+  abrirParaImprimir(`<div class="pagina-notas">${Array(cant).fill(nota).join(sep)}</div>`, tituloNota);
+}
+
+// ── DÍAS SIN CLASES ───────────────────────────────────────────────────────────
+
+// ── DÍAS SIN CLASES ───────────────────────────────────────────────────────────
+
+const MOTIVOS_DSC = {
+  feriado:         { label:"Feriado nacional",               color:"#8e44ad", icon:"🗓️" },
+  paro:            { label:"Paro docente",                   color:"#c0392b", icon:"✊" },
+  jornada:         { label:"Jornada institucional",          color:"#2980b9", icon:"🏫" },
+  ausencia_docente:{ label:"Ausencia docente sin reemplazante",color:"#e67e22",icon:"👩‍🏫" },
+  otro:            { label:"Otro",                           color:"#95a5a6", icon:"📌" },
+};
+
+function esDiaSinClases(fecha, grado) {
+  if (!data.diasSinClases) return false;
+  return data.diasSinClases.some(d =>
+    d.fecha === fecha && (d.alcance === "todos" || d.grado === grado)
+  );
+}
+
+function toggleGradoDsc() {
+  const alcance = document.getElementById("f-dsc-alcance").value;
+  document.getElementById("campo-grado-dsc").style.display = alcance === "grado" ? "block" : "none";
+}
+
+function abrirDiasSinClases() {
+  // Poblar select de grados
+  const sel = document.getElementById("f-dsc-grado");
+  sel.innerHTML = '<option value="">— Seleccionar —</option>';
+  escuela.grados.forEach(g => { const o=document.createElement("option"); o.value=o.textContent=g; sel.appendChild(o); });
+  document.getElementById("f-dsc-fecha").value = hoy();
+  document.getElementById("f-dsc-alcance").value = "todos";
+  document.getElementById("campo-grado-dsc").style.display = "none";
+  document.getElementById("f-dsc-obs").value = "";
+  renderListaDsc();
+  document.getElementById("modal-dias-sin-clases").style.display = "flex";
+}
+
+function guardarDiaSinClases() {
+  const fecha   = document.getElementById("f-dsc-fecha").value;
+  const motivo  = document.getElementById("f-dsc-motivo").value;
+  const alcance = document.getElementById("f-dsc-alcance").value;
+  const grado   = document.getElementById("f-dsc-grado").value;
+  const obs     = document.getElementById("f-dsc-obs").value.trim();
+  if (!fecha) return;
+  if (alcance === "grado" && !grado) { toast("Seleccioná el grado"); return; }
+
+  if (!data.diasSinClases) data.diasSinClases = [];
+
+  // Evitar duplicados
+  const existe = data.diasSinClases.some(d =>
+    d.fecha === fecha && d.alcance === alcance && (alcance === "todos" || d.grado === grado)
+  );
+  if (existe) { toast("Ese día ya está registrado"); return; }
+
+  data.diasSinClases.push({ id:uid(), fecha, motivo, alcance, grado: alcance==="grado"?grado:"", observacion:obs });
+  guardarData();
+  renderListaDsc();
+  if (alumnoLegajoId) renderCalendario(alumnoLegajoId);
+  toast("Día sin clases registrado ✓");
+}
+
+function eliminarDsc(id) {
+  data.diasSinClases = data.diasSinClases.filter(d => d.id !== id);
+  guardarData();
+  renderListaDsc();
+  if (alumnoLegajoId) renderCalendario(alumnoLegajoId);
+  toast("Día eliminado");
+}
+
+function renderListaDsc() {
+  const el = document.getElementById("lista-dias-sin-clases");
+  if (!el) return;
+  const lista = (data.diasSinClases||[]).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  if (lista.length===0) {
+    el.innerHTML='<p style="color:#bbb;text-align:center;padding:12px;font-size:13px">Sin días registrados</p>';
+    return;
+  }
+  el.innerHTML = lista.map(d => {
+    const m = MOTIVOS_DSC[d.motivo]||MOTIVOS_DSC.otro;
+    const alcanceTxt = d.alcance==="todos" ? "Toda la escuela" : d.grado;
+    return `<div style="background:#fafafa;border:1px solid #eee;border-left:4px solid ${m.color};border-radius:6px;padding:8px 12px;display:flex;align-items:center;gap:10px">
+      <div style="flex:1">
+        <div style="font-weight:bold;font-size:13px">${m.icon} ${fmtF(d.fecha)} <span style="font-weight:normal;color:#555;font-size:12px">— ${m.label}</span></div>
+        <div style="font-size:11px;color:#888;margin-top:2px">📍 ${alcanceTxt}${d.observacion?" · "+d.observacion:""}</div>
+      </div>
+      <button onclick="eliminarDsc('${d.id}')" style="background:none;border:none;color:#ccc;cursor:pointer;font-size:16px">✕</button>
+    </div>`;
+  }).join("");
+}
+
+// ── CALENDARIO VISUAL ─────────────────────────────────────────────────────────
+
+function renderCalendario(alumnoId) {
+  const el = document.getElementById("leg-calendario");
+  if (!el) return;
+
+  const aus = ausenciasDe(alumnoId);
+  if (aus.length === 0) {
+    el.innerHTML = '<p style="color:#bbb;text-align:center;padding:20px">Sin ausencias registradas aún.</p>';
+    return;
+  }
+
+  // Agrupar ausencias por mes
+  const ausFechas = new Set(aus.map(a => a.fecha));
+  const mesesAus  = ausPorMes(alumnoId);
+  const mesesKeys = mesesAus.map(([k]) => k);
+
+  // También incluir meses del año actual aunque no tengan ausencias, para contexto
+  const anioActual = new Date().getFullYear().toString();
+  const mesActual  = new Date().getMonth(); // 0-11
+  for (let m = 0; m <= mesActual; m++) {
+    const key = anioActual + "-" + String(m+1).padStart(2,"0");
+    if (!mesesKeys.includes(key)) mesesKeys.push(key);
+  }
+  mesesKeys.sort();
+
+  const DIAS_SEM = ["Lu","Ma","Mi","Ju","Vi","Sa","Do"];
+
+  let html = `
+    <div style="font-size:11px;color:#555;margin-bottom:12px;background:#f5f0e8;border-radius:6px;padding:8px 12px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+      <span><span style="display:inline-block;width:14px;height:14px;background:#e74c3c;border-radius:3px;vertical-align:middle;margin-right:4px"></span>Ausente</span>
+      <span><span style="display:inline-block;width:14px;height:14px;background:#eafaf1;border:1px solid #27ae60;border-radius:3px;vertical-align:middle;margin-right:4px"></span>Presente</span>
+      <span><span style="display:inline-block;width:14px;height:14px;background:#f0f0f0;border:1px solid #ccc;border-radius:3px;vertical-align:middle;margin-right:4px"></span>No hábil (fin de semana / sin clases)</span>
+      <button onclick="abrirDiasSinClases()" style="margin-left:auto;background:#d35400;color:#fff;border:none;border-radius:5px;padding:3px 10px;font-size:11px;cursor:pointer;font-family:Georgia,serif">📵 Gestionar días sin clases</button>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:16px;max-height:420px;overflow-y:auto;padding:4px 2px">`;
+
+  mesesKeys.forEach(key => {
+    const [y, m] = key.split("-");
+    const nomMes = MESES[parseInt(m)-1] + " " + y;
+    const nAusEst = aus.filter(a => a.fecha.startsWith(key)).length;
+    const colorTit = nAusEst > 0 ? "#c0392b" : "#27ae60";
+
+    // Primer día del mes (0=Dom,1=Lun,...,6=Sab) → ajustar a Lun=0
+    const primerDia = new Date(parseInt(y), parseInt(m)-1, 1).getDay();
+    const offsetLun = (primerDia === 0 ? 6 : primerDia - 1);
+    const diasEnMes = new Date(parseInt(y), parseInt(m), 0).getDate();
+
+    html += `<div style="min-width:180px">
+      <div style="font-weight:bold;font-size:12px;margin-bottom:6px;color:${colorTit}">
+        ${nomMes} ${nAusEst>0?`<span style="background:#fdecea;color:#c0392b;border-radius:10px;padding:1px 7px;font-size:10px">${nAusEst} falta${nAusEst!==1?"s":""}</span>`:`<span style="color:#27ae60;font-size:10px">✓ Sin faltas</span>`}
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(7,24px);gap:2px">`;
+
+    // Cabecera días
+    DIAS_SEM.forEach(d => {
+      html += `<div style="text-align:center;font-size:9px;font-weight:bold;color:#aaa;padding:2px 0">${d}</div>`;
+    });
+
+    // Celdas vacías al inicio
+    for (let i = 0; i < offsetLun; i++) {
+      html += `<div></div>`;
+    }
+
+    // Días del mes
+    for (let dia = 1; dia <= diasEnMes; dia++) {
+      const fechaStr = y + "-" + m + "-" + String(dia).padStart(2,"0");
+      const diaSem   = new Date(parseInt(y), parseInt(m)-1, dia).getDay();
+      const esFinSem = diaSem === 0 || diaSem === 6;
+      const esAusente= ausFechas.has(fechaStr);
+
+    let bg, border, color, title;
+      if (esFinSem) {
+        bg="#f0f0f0"; border="1px solid #e0e0e0"; color="#ccc"; title="Fin de semana";
+      } else {
+        // Verificar si es día sin clases para este alumno
+        const al = data.alumnos.find(a=>a.id===alumnoId);
+        const dsc = (data.diasSinClases||[]).find(d =>
+          d.fecha===fechaStr && (d.alcance==="todos" || (al && d.grado===al.grado))
+        );
+        if (dsc) {
+          const mdsc = MOTIVOS_DSC[dsc.motivo]||MOTIVOS_DSC.otro;
+          bg="#f0f0f0"; border="1px solid #ccc"; color="#aaa";
+          title = "Sin clases — " + mdsc.label + (dsc.observacion?" ("+dsc.observacion+")":"");
+        } else if (esAusente) {
+          const motivo = aus.find(a=>a.fecha===fechaStr);
+          const m2 = motivo ? getMot(motivo.motivo) : null;
+          bg="#fdecea"; border="2px solid #c0392b"; color="#c0392b";
+          title = m2 ? m2.label : "Ausente";
+        } else {
+          bg="#eafaf1"; border="1px solid #d5f5e3"; color="#27ae60"; title="Presente";
+        }
+      }
+
+      html += `<div title="${title}" style="width:22px;height:22px;border-radius:4px;background:${bg};border:${border};display:flex;align-items:center;justify-content:center;font-size:9px;color:${color};font-weight:bold;cursor:default">${dia}</div>`;
+    }
+
+    html += `</div></div>`;
+  });
+
+  html += `</div>`;
+
+  // Patrón detectado
+  const patronHTML = detectarPatron(alumnoId);
+  if (patronHTML) {
+    html += `<div style="margin-top:12px;background:#fef9e7;border:1px solid #f39c12;border-radius:6px;padding:8px 12px;font-size:12px;color:#b7770d">
+      🔍 <b>Patrón detectado:</b> ${patronHTML}
+    </div>`;
+  }
+
+  el.innerHTML = html;
+}
+
+function detectarPatron(alumnoId) {
+  const aus = ausenciasDe(alumnoId);
+  if (aus.length < 3) return null;
+
+  // Contar ausencias por día de la semana
+  const porDia = {1:0,2:0,3:0,4:0,5:0}; // Lun-Vie
+  aus.forEach(a => {
+    const d = new Date(a.fecha+"T12:00:00").getDay();
+    if (d>=1 && d<=5) porDia[d]++;
+  });
+
+  const nombresDia = {1:"los lunes",2:"los martes",3:"los miércoles",4:"los jueves",5:"los viernes"};
+  const total = aus.length;
+  const patrones = [];
+
+  Object.entries(porDia).forEach(([d,n]) => {
+    const pct = (n/total)*100;
+    if (pct >= 35 && n >= 3) {
+      patrones.push(`Falta frecuentemente <b>${nombresDia[d]}</b> (${n} veces, ${pct.toFixed(0)}% de sus ausencias)`);
+    }
+  });
+
+  return patrones.length > 0 ? patrones.join(" · ") : null;
+}
+
+// ── COMPARATIVO ENTRE SECCIONES ───────────────────────────────────────────────
+
+function abrirComparativoSecciones() {
+  if (data.alumnos.length===0) { toast("No hay alumnos cargados aún"); return; }
+
+  // Detectar qué años tienen más de una sección
+  const aniosSec = {};
+  escuela.grados.forEach(g => {
+    const partes = g.split("°");
+    const num = partes[0].trim();
+    if (!aniosSec[num]) aniosSec[num] = [];
+    aniosSec[num].push(g);
+  });
+
+  // Solo mostrar años con más de una sección Y que tengan alumnos
+  const aniosConSec = Object.entries(aniosSec)
+    .filter(([,secs]) => secs.length > 1 && secs.some(s => data.alumnos.some(a=>a.grado===s)));
+
+  if (aniosConSec.length===0) {
+    toast("No hay grados con múltiples secciones con alumnos cargados");
+    return;
+  }
+
+  // Poblar selector de año
+  const sel = document.getElementById("sel-anio-seccion");
+  sel.innerHTML = "";
+  aniosConSec.forEach(([num]) => {
+    const o = document.createElement("option");
+    o.value = num; o.textContent = num + "° grado";
+    sel.appendChild(o);
+  });
+
+  renderCompSecciones();
+  document.getElementById("modal-comp-secciones").style.display = "flex";
+}
+
+function buildCompSeccionesHTML(anioNum, paraPrint) {
+  const dias = parseInt(document.getElementById("dias-habiles")?.value)||190;
+  const hoyStr = new Date().toLocaleDateString("es-AR",{day:"2-digit",month:"long",year:"numeric"});
+  const anio = new Date().getFullYear();
+
+  // Secciones de ese año que tienen alumnos
+  const secciones = escuela.grados
+    .filter(g => g.startsWith(anioNum+"°") && data.alumnos.some(a=>a.grado===g));
+
+  if (secciones.length===0) return '<p style="color:#bbb;text-align:center;padding:20px">Sin alumnos en este año.</p>';
+
+  const filas = secciones.map(grado => {
+    const alumnos = data.alumnos.filter(a=>a.grado===grado);
+    const totalAus  = alumnos.reduce((s,a)=>s+nAus(a.id),0);
+    const promedio  = alumnos.length>0?(totalAus/alumnos.length).toFixed(1):"0";
+    const pctProm   = dias>0?((parseFloat(promedio)/dias)*100).toFixed(1):null;
+    const criticos  = alumnos.filter(a=>estado(a.id)==="critico").length;
+    const adv       = alumnos.filter(a=>estado(a.id)==="advertencia").length;
+    const normales  = alumnos.filter(a=>estado(a.id)==="ok").length;
+    const invTotal  = data.intervenciones.filter(i=>alumnos.some(a=>a.id===i.alumnoId)).length;
+    const colorPct  = pctProm===null?"#444":parseFloat(pctProm)>=25?"#c0392b":parseFloat(pctProm)>=20?"#e67e22":parseFloat(pctProm)>=15?"#f39c12":"#27ae60";
+    return { grado, total:alumnos.length, totalAus, promedio, pctProm, criticos, adv, normales, invTotal, colorPct };
+  });
+
+  // Máximo para escalar barras entre secciones
+  const maxPct = Math.max(...filas.map(f=>parseFloat(f.pctProm)||0), 1);
+
+  let tabla = `<table style="width:100%;font-size:${paraPrint?"9pt":"13px"};border-collapse:collapse">
+    <thead>
+      <tr style="background:#1a1a2e;color:#fff">
+        <th style="padding:6px 10px;text-align:left">Sección</th>
+        <th style="padding:6px 10px;text-align:center">Alumnos</th>
+        <th style="padding:6px 10px;text-align:center">Promedio inasist.</th>
+        <th style="padding:6px 10px;text-align:center">% ausentismo</th>
+        <th style="padding:6px 10px;text-align:center">🟢</th>
+        <th style="padding:6px 10px;text-align:center">🟡</th>
+        <th style="padding:6px 10px;text-align:center">🔴</th>
+        <th style="padding:6px 10px;text-align:center">Intervenciones</th>
+      </tr>
+    </thead>
+    <tbody>`;
+
+  filas.forEach((f,i) => {
+    const barraAncho = f.pctProm!==null?Math.min((parseFloat(f.pctProm)/maxPct)*100,100):0;
+    const barraHTML = paraPrint
+      ? `<span style="font-weight:bold;color:${f.colorPct}">${f.pctProm?f.pctProm+"%":"—"}</span>`
+      : `<div style="display:flex;align-items:center;gap:5px">
+           <div style="flex:1;background:#f0f0f0;border-radius:3px;height:14px;min-width:80px">
+             <div style="width:${barraAncho}%;background:${f.colorPct};height:100%;border-radius:3px"></div>
+           </div>
+           <span style="font-weight:bold;color:${f.colorPct};font-size:12px;min-width:42px">${f.pctProm?f.pctProm+"%":"—"}</span>
+         </div>`;
+    tabla += `<tr style="background:${i%2===0?"#fff":"#f9f9f9"}">
+      <td style="padding:6px 10px;border:1px solid #eee;font-weight:bold;font-size:${paraPrint?"10pt":"15px"}">${f.grado}</td>
+      <td style="padding:6px 10px;border:1px solid #eee;text-align:center">${f.total}</td>
+      <td style="padding:6px 10px;border:1px solid #eee;text-align:center;font-weight:bold;color:${f.colorPct}">${f.promedio}</td>
+      <td style="padding:6px 10px;border:1px solid #eee">${barraHTML}</td>
+      <td style="padding:6px 10px;border:1px solid #eee;text-align:center;color:#27ae60;font-weight:bold">${f.normales}</td>
+      <td style="padding:6px 10px;border:1px solid #eee;text-align:center;color:#e67e22;font-weight:bold">${f.adv}</td>
+      <td style="padding:6px 10px;border:1px solid #eee;text-align:center;color:#c0392b;font-weight:bold">${f.criticos}</td>
+      <td style="padding:6px 10px;border:1px solid #eee;text-align:center;color:#555">${f.invTotal||"—"}</td>
+    </tr>`;
+  });
+
+  tabla += `</tbody></table>
+    <div style="margin-top:8px;font-size:${paraPrint?"8pt":"11px"};color:#888">Las barras se escalan entre secciones para facilitar la comparación visual · 🟢 Normal &nbsp;·&nbsp; 🟡 Advertencia (≥10) &nbsp;·&nbsp; 🔴 Crítico (≥20)</div>`;
+
+  if (paraPrint) return `<div class="informe-print">
+    <div style="text-align:center;border-bottom:2px solid #1a1a2e;padding-bottom:10px;margin-bottom:16px">
+      <div style="font-size:10pt;font-weight:bold;text-transform:uppercase;letter-spacing:1px">${escuela.nombreCompleto}</div>
+      <div style="font-size:9pt;color:#555;margin-top:2px">${escuela.subNota}</div>
+      <div style="font-size:13pt;font-weight:bold;margin-top:8px;letter-spacing:1px">COMPARACIÓN DE SECCIONES — ${anioNum}° GRADO</div>
+      <div style="font-size:9pt;color:#777;margin-top:2px">Ciclo lectivo ${anio} · Emitido el ${hoyStr} · Días hábiles computados: ${dias}</div>
+    </div>
+    ${tabla}
+    <div style="margin-top:24px;display:flex;justify-content:flex-end">
+      <div style="text-align:center"><div style="height:40px"></div>
+      <div style="border-top:1px solid #333;width:220px;padding-top:5px;font-size:9pt">Orientador/a Social · ${escuela.label}</div></div>
+    </div>
+  </div>`;
+
+  return tabla;
+}
+
+function renderCompSecciones() {
+  const anioNum = document.getElementById("sel-anio-seccion")?.value;
+  if (!anioNum) return;
+  document.getElementById("comp-secciones-contenido").innerHTML = buildCompSeccionesHTML(anioNum, false);
+}
+
+function abrirParaImprimir(html, titulo) {
+  document.getElementById("preview-titulo").textContent = titulo;
+  document.getElementById("preview-cuerpo").innerHTML = html;
+  document.getElementById("print-area").innerHTML = html;
+  document.getElementById("modal-preview").style.display = "flex";
+}
+
+function imprimirDesdePreview() {
+  window.print();
+}
+
+function imprimirCompSecciones() {
+  const anioNum = document.getElementById("sel-anio-seccion")?.value;
+  if (!anioNum) return;
+  abrirParaImprimir(buildCompSeccionesHTML(anioNum, true), "Comparativo Secciones");
+}
+
+// ── COMPARATIVO ENTRE GRADOS ──────────────────────────────────────────────────
+
+function buildComparativoHTML(paraPrint) {
+  const dias = parseInt(document.getElementById("dias-habiles")?.value)||190;
+  const hoyStr = new Date().toLocaleDateString("es-AR",{day:"2-digit",month:"long",year:"numeric"});
+  const anio = new Date().getFullYear();
+
+  // Calcular datos por grado
+  const filas = escuela.grados.map(grado => {
+    const alumnos = data.alumnos.filter(a=>a.grado===grado);
+    if (alumnos.length===0) return null;
+    const totalAus  = alumnos.reduce((s,a)=>s+nAus(a.id),0);
+    const promedio  = (totalAus/alumnos.length).toFixed(1);
+    const pctProm   = dias>0?((parseFloat(promedio)/dias)*100).toFixed(1):null;
+    const criticos  = alumnos.filter(a=>estado(a.id)==="critico").length;
+    const adv       = alumnos.filter(a=>estado(a.id)==="advertencia").length;
+    const normales  = alumnos.filter(a=>estado(a.id)==="ok").length;
+    const invTotal  = data.intervenciones.filter(i=>alumnos.some(a=>a.id===i.alumnoId)).length;
+    const colorPct  = pctProm===null?"#444":parseFloat(pctProm)>=25?"#c0392b":parseFloat(pctProm)>=20?"#e67e22":parseFloat(pctProm)>=15?"#f39c12":"#27ae60";
+    return { grado, total:alumnos.length, totalAus, promedio, pctProm, criticos, adv, normales, invTotal, colorPct };
+  }).filter(Boolean);
+
+  // Agrupar por número de grado (1°, 2°, etc.)
+  const grupos = {};
+  filas.forEach(f => {
+    const num = f.grado.split("°")[0].trim();
+    if (!grupos[num]) grupos[num] = [];
+    grupos[num].push(f);
+  });
+
+  let tabla = `
+    <table style="width:100%;font-size:${paraPrint?"9pt":"13px"};border-collapse:collapse">
+      <thead>
+        <tr style="background:#1a1a2e;color:#fff">
+          <th style="padding:6px 10px;text-align:left">Grado</th>
+          <th style="padding:6px 10px;text-align:center">Alumnos</th>
+          <th style="padding:6px 10px;text-align:center">Promedio inasist.</th>
+          <th style="padding:6px 10px;text-align:center">% ausentismo</th>
+          <th style="padding:6px 10px;text-align:center" title="Normal">🟢</th>
+          <th style="padding:6px 10px;text-align:center" title="Advertencia">🟡</th>
+          <th style="padding:6px 10px;text-align:center" title="Crítico">🔴</th>
+          <th style="padding:6px 10px;text-align:center">Intervenciones</th>
+        </tr>
+      </thead>
+      <tbody>`;
+
+  Object.entries(grupos).forEach(([num, gradosFila]) => {
+    // Subtítulo por número de grado
+    tabla += `<tr style="background:#2c3e50;color:#ddd">
+      <td colspan="8" style="padding:4px 10px;font-size:${paraPrint?"8pt":"11px"};letter-spacing:1px;font-weight:bold">${num}° GRADO</td>
+    </tr>`;
+    gradosFila.forEach((f,i) => {
+      // Barra de porcentaje visual
+      const barraAncho = f.pctProm!==null?Math.min(parseFloat(f.pctProm)/30*100,100):0;
+      const barraHTML = paraPrint
+        ? `<span style="font-weight:bold;color:${f.colorPct}">${f.pctProm?f.pctProm+"%":"—"}</span>`
+        : `<div style="display:flex;align-items:center;gap:5px">
+             <div style="flex:1;background:#f0f0f0;border-radius:3px;height:12px;min-width:60px">
+               <div style="width:${barraAncho}%;background:${f.colorPct};height:100%;border-radius:3px"></div>
+             </div>
+             <span style="font-weight:bold;color:${f.colorPct};font-size:12px;min-width:38px">${f.pctProm?f.pctProm+"%":"—"}</span>
+           </div>`;
+      tabla += `<tr style="background:${i%2===0?"#fff":"#f9f9f9"}">
+        <td style="padding:5px 10px;border:1px solid #eee;font-weight:bold">${f.grado}</td>
+        <td style="padding:5px 10px;border:1px solid #eee;text-align:center">${f.total}</td>
+        <td style="padding:5px 10px;border:1px solid #eee;text-align:center;font-weight:bold;color:${f.colorPct}">${f.promedio}</td>
+        <td style="padding:5px 10px;border:1px solid #eee">${barraHTML}</td>
+        <td style="padding:5px 10px;border:1px solid #eee;text-align:center;color:#27ae60;font-weight:bold">${f.normales}</td>
+        <td style="padding:5px 10px;border:1px solid #eee;text-align:center;color:#e67e22;font-weight:bold">${f.adv}</td>
+        <td style="padding:5px 10px;border:1px solid #eee;text-align:center;color:#c0392b;font-weight:bold">${f.criticos}</td>
+        <td style="padding:5px 10px;border:1px solid #eee;text-align:center;color:#555">${f.invTotal||"—"}</td>
+      </tr>`;
+    });
+  });
+
+  tabla += `</tbody></table>`;
+
+  if (paraPrint) {
+    return `<div class="informe-print">
+      <div style="text-align:center;border-bottom:2px solid #1a1a2e;padding-bottom:10px;margin-bottom:16px">
+        <div style="font-size:10pt;font-weight:bold;text-transform:uppercase;letter-spacing:1px">${escuela.nombreCompleto}</div>
+        <div style="font-size:9pt;color:#555;margin-top:2px">${escuela.subNota}</div>
+        <div style="font-size:13pt;font-weight:bold;margin-top:8px;letter-spacing:1px">COMPARACIÓN DE AUSENTISMO POR GRADO</div>
+        <div style="font-size:9pt;color:#777;margin-top:2px">Ciclo lectivo ${anio} · Emitido el ${hoyStr} · Días hábiles computados: ${dias}</div>
+      </div>
+      ${tabla}
+      <div style="margin-top:8px;font-size:8pt;color:#888">🟢 Normal (menos de 10 inasistencias) &nbsp;·&nbsp; 🟡 Advertencia (≥10) &nbsp;·&nbsp; 🔴 Crítico (≥20) &nbsp;·&nbsp; % calculado sobre promedio del grado / días hábiles</div>
+      <div style="margin-top:24px;display:flex;justify-content:flex-end">
+        <div style="text-align:center"><div style="height:40px"></div>
+        <div style="border-top:1px solid #333;width:220px;padding-top:5px;font-size:9pt">Orientador/a Social · ${escuela.label}</div></div>
+      </div>
+    </div>`;
+  }
+
+  return `<div style="font-size:11px;color:#888;margin-bottom:10px">Días hábiles computados: <b>${dias}</b> · % calculado sobre el promedio de inasistencias del grado</div>
+    ${tabla}
+    <div style="margin-top:8px;font-size:11px;color:#888">🟢 Normal &nbsp;·&nbsp; 🟡 Advertencia (≥10) &nbsp;·&nbsp; 🔴 Crítico (≥20)</div>`;
+}
+
+function abrirComparativo() {
+  if (data.alumnos.length===0) { toast("No hay alumnos cargados aún"); return; }
+  document.getElementById("comparativo-contenido").innerHTML = buildComparativoHTML(false);
+  document.getElementById("modal-comparativo").style.display = "flex";
+}
+
+function imprimirComparativo() {
+  abrirParaImprimir(buildComparativoHTML(true), "Comparativo Grados");
+}
+
+// ── INFORME POR CURSO ─────────────────────────────────────────────────────────
+
+function seccionGrado(grado) {
+  const dias     = parseInt(document.getElementById("dias-habiles")?.value)||190;
+  const hoyStr   = new Date().toLocaleDateString("es-AR",{day:"2-digit",month:"long",year:"numeric"});
+  const alumnos  = data.alumnos.filter(a=>a.grado===grado).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  if (alumnos.length===0) return "";
+
+  const invGrado = data.intervenciones.filter(i=>alumnos.some(a=>a.id===i.alumnoId));
+  const totalAus = alumnos.reduce((s,a)=>s+nAus(a.id),0);
+  const promedio = alumnos.length>0?(totalAus/alumnos.length).toFixed(1):0;
+  const criticos  = alumnos.filter(a=>estado(a.id)==="critico").length;
+  const adv       = alumnos.filter(a=>estado(a.id)==="advertencia").length;
+  const normales  = alumnos.filter(a=>estado(a.id)==="ok").length;
+
+  return `
+    <div style="margin-bottom:24px;page-break-inside:avoid">
+      <!-- Título grado -->
+      <div style="background:#1a1a2e;color:#fff;padding:7px 12px;font-size:11pt;font-weight:bold;letter-spacing:1px;margin-bottom:10px">
+        ${grado} &nbsp;·&nbsp; ${alumnos.length} alumno${alumnos.length!==1?"s":""}
+      </div>
+
+      <!-- Resumen del grado -->
+      <table style="width:100%;font-size:9pt;border-collapse:collapse;margin-bottom:10px">
+        <tr>
+          <td style="padding:4px 8px;background:#f5f0e8;border:1px solid #ddd;font-weight:bold;width:33%">Promedio inasistencias</td>
+          <td style="padding:4px 8px;border:1px solid #ddd;width:17%"><b>${promedio}</b> días</td>
+          <td style="padding:4px 8px;background:#eafaf1;border:1px solid #ddd;color:#27ae60;font-weight:bold;width:16%">🟢 Normal</td>
+          <td style="padding:4px 8px;border:1px solid #ddd;color:#27ae60;width:10%"><b>${normales}</b></td>
+          <td style="padding:4px 8px;background:#fef3e2;border:1px solid #ddd;color:#e67e22;font-weight:bold;width:16%">🟡 Advertencia</td>
+          <td style="padding:4px 8px;border:1px solid #ddd;color:#e67e22;width:8%"><b>${adv}</b></td>
+        </tr>
+        <tr>
+          <td style="padding:4px 8px;background:#f5f0e8;border:1px solid #ddd;font-weight:bold">Total inasistencias</td>
+          <td style="padding:4px 8px;border:1px solid #ddd"><b>${totalAus}</b> días</td>
+          <td style="padding:4px 8px;background:#fdecea;border:1px solid #ddd;color:#c0392b;font-weight:bold">🔴 Crítico</td>
+          <td style="padding:4px 8px;border:1px solid #ddd;color:#c0392b"><b>${criticos}</b></td>
+          <td style="padding:4px 8px;background:#f5f0e8;border:1px solid #ddd;font-weight:bold">Intervenciones</td>
+          <td style="padding:4px 8px;border:1px solid #ddd"><b>${invGrado.length}</b></td>
+        </tr>
+      </table>
+
+      <!-- Listado de alumnos -->
+      <table style="width:100%;font-size:9pt;border-collapse:collapse;margin-bottom:10px">
+        <thead>
+          <tr style="background:#2c3e50;color:#fff">
+            <th style="padding:4px 8px;text-align:left">Estudiante</th>
+            <th style="padding:4px 8px;text-align:center">Inasistencias</th>
+            <th style="padding:4px 8px;text-align:center">Porcentaje</th>
+            <th style="padding:4px 8px;text-align:center">Estado</th>
+            <th style="padding:4px 8px;text-align:center">Intervenciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${alumnos.map((al,i)=>{
+            const n=nAus(al.id), est=estado(al.id), ec=estColor(est);
+            const pct=dias>0?((n/dias)*100).toFixed(1):"—";
+            const estTxt=est==="critico"?"🔴 CRÍTICO":est==="advertencia"?"🟡 ADVERTENCIA":"🟢 NORMAL";
+            const nInv=invGrado.filter(inv=>inv.alumnoId===al.id).length;
+            return`<tr style="background:${i%2===0?"#fff":"#f9f9f9"}">
+              <td style="padding:3px 8px;border:1px solid #eee;font-weight:bold">${al.nombre}</td>
+              <td style="padding:3px 8px;border:1px solid #eee;text-align:center;font-weight:bold;color:${ec}">${n}</td>
+              <td style="padding:3px 8px;border:1px solid #eee;text-align:center;color:${ec}">${pct}%</td>
+              <td style="padding:3px 8px;border:1px solid #eee;text-align:center;font-size:8pt;color:${ec}">${estTxt}</td>
+              <td style="padding:3px 8px;border:1px solid #eee;text-align:center;color:#555">${nInv>0?nInv:"—"}</td>
+            </tr>`;
+          }).join("")}
+        </tbody>
+      </table>
+
+      <!-- Top 5 ausentismo del grado -->
+      ${(()=>{
+        const top=alumnos.filter(a=>nAus(a.id)>0).sort((a,b)=>nAus(b.id)-nAus(a.id)).slice(0,5);
+        if(top.length===0) return "";
+        return `<div style="font-size:9pt;font-weight:bold;color:#555;margin-bottom:4px;margin-top:4px">Top ausentismo del grado:</div>
+        <table style="width:100%;font-size:8.5pt;border-collapse:collapse;margin-bottom:8px">
+          <thead><tr style="background:#c0392b;color:#fff">
+            <th style="padding:3px 8px;text-align:left">Estudiante</th>
+            <th style="padding:3px 8px;text-align:center">Inasistencias</th>
+            <th style="padding:3px 8px;text-align:center">%</th>
+            <th style="padding:3px 8px;text-align:center">Estado</th>
+          </tr></thead>
+          <tbody>${top.map((al,i)=>{
+            const n=nAus(al.id), est=estado(al.id), ec=estColor(est);
+            const pct=getPct(al.id).toFixed(1);
+            const estTxt=est==="critico"?"🔴 CRÍTICO":est==="advertencia"?"🟡 ADVERTENCIA":"🟢 NORMAL";
+            return `<tr style="background:${i%2===0?"#fff":"#fdecea"}">
+              <td style="padding:2px 8px;border:1px solid #eee;font-weight:bold">${al.nombre}</td>
+              <td style="padding:2px 8px;border:1px solid #eee;text-align:center;font-weight:bold;color:${ec}">${n}</td>
+              <td style="padding:2px 8px;border:1px solid #eee;text-align:center;color:${ec}">${pct}%</td>
+              <td style="padding:2px 8px;border:1px solid #eee;text-align:center;font-size:8pt;color:${ec}">${estTxt}</td>
+            </tr>`;
+          }).join("")}</tbody>
+        </table>`;
+      })()}
+
+      <!-- Intervenciones grupales del grado -->
+      ${(()=>{
+        const grp=(data.intervencionesGrupales||[]).filter(i=>i.grado===grado).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+        if(grp.length===0) return "";
+        return `<div style="font-size:9pt;font-weight:bold;color:#1abc9c;margin-bottom:4px;margin-top:4px">Intervenciones grupales:</div>
+        <table style="width:100%;font-size:8.5pt;border-collapse:collapse;margin-bottom:8px">
+          <thead><tr style="background:#1abc9c;color:#fff">
+            <th style="padding:3px 8px;text-align:left">Fecha</th>
+            <th style="padding:3px 8px;text-align:left">Tipo</th>
+            <th style="padding:3px 8px;text-align:left">Observación</th>
+          </tr></thead>
+          <tbody>${grp.map((i,idx)=>{
+            const t=getTipo(i.tipo);
+            return `<tr style="background:${idx%2===0?"#fff":"#f9f9f9"}">
+              <td style="padding:2px 8px;border:1px solid #eee">${fmtF(i.fecha)}</td>
+              <td style="padding:2px 8px;border:1px solid #eee">${t?t.label:i.tipo}</td>
+              <td style="padding:2px 8px;border:1px solid #eee;color:#444">${i.descripcion||"—"}</td>
+            </tr>`;
+          }).join("")}</tbody>
+        </table>`;
+      })()}
+      <!-- Intervenciones del grado -->
+      ${invGrado.length>0?`
+      <div style="font-size:9pt;font-weight:bold;color:#555;margin-bottom:4px">Intervenciones en el grado:</div>
+      <table style="width:100%;font-size:8.5pt;border-collapse:collapse">
+        <thead><tr style="background:#7f8c8d;color:#fff">
+          <th style="padding:3px 8px;text-align:left">Estudiante</th>
+          <th style="padding:3px 8px;text-align:left">Fecha</th>
+          <th style="padding:3px 8px;text-align:left">Actor</th>
+          <th style="padding:3px 8px;text-align:left">Tipo</th>
+          <th style="padding:3px 8px;text-align:left">Descripción</th>
+        </tr></thead>
+        <tbody>
+          ${invGrado.sort((a,b)=>a.fecha.localeCompare(b.fecha)).map((inv,i)=>{
+            const al=alumnos.find(a=>a.id===inv.alumnoId);
+            const actor=getActor(inv.actor), tipo=getTipo(inv.tipo);
+            return`<tr style="background:${i%2===0?"#fff":"#f9f9f9"}">
+              <td style="padding:2px 8px;border:1px solid #eee">${al?al.nombre:"—"}</td>
+              <td style="padding:2px 8px;border:1px solid #eee">${fmtF(inv.fecha)}</td>
+              <td style="padding:2px 8px;border:1px solid #eee">${actor.icon} ${actor.label}</td>
+              <td style="padding:2px 8px;border:1px solid #eee">${tipo.label}</td>
+              <td style="padding:2px 8px;border:1px solid #eee;color:#444">${inv.descripcion}</td>
+            </tr>`;
+          }).join("")}
+        </tbody>
+      </table>`:""}
+    </div>`;
+}
+
+function imprimirInformeCurso(todos) {
+  const hoyStr = new Date().toLocaleDateString("es-AR",{day:"2-digit",month:"long",year:"numeric"});
+  const anio   = new Date().getFullYear();
+  const gradoFiltro = document.getElementById("filtro-grado")?.value||"todos";
+
+  if (!todos && gradoFiltro==="todos") {
+    alert("Seleccioná un grado en el filtro antes de imprimir el informe del grado.");
+    return;
+  }
+
+  const gradosAImprimir = todos ? escuela.grados : [gradoFiltro];
+  const tituloDoc = todos ? "INFORME DE AUSENTISMO — TODOS LOS GRADOS" : `INFORME DE AUSENTISMO — ${gradoFiltro}`;
+
+  let html = `<div class="informe-print">
+    <div style="text-align:center;border-bottom:2px solid #1a1a2e;padding-bottom:10px;margin-bottom:16px">
+      <div style="font-size:10pt;font-weight:bold;text-transform:uppercase;letter-spacing:1px">${escuela.nombreCompleto}</div>
+      <div style="font-size:9pt;color:#555;margin-top:2px">${escuela.subNota}</div>
+      <div style="font-size:13pt;font-weight:bold;margin-top:8px;letter-spacing:1px">${tituloDoc}</div>
+      <div style="font-size:9pt;color:#777;margin-top:2px">Ciclo lectivo ${anio} · Emitido el ${hoyStr}</div>
+    </div>`;
+
+  gradosAImprimir.forEach(g => { html += seccionGrado(g); });
+
+  html += `<div style="margin-top:24px;display:flex;justify-content:flex-end">
+    <div style="text-align:center">
+      <div style="height:40px"></div>
+      <div style="border-top:1px solid #333;width:220px;padding-top:5px;font-size:9pt">Orientador/a Social · ${escuela.label}</div>
+    </div>
+  </div>
+  </div>`;
+
+  abrirParaImprimir(html, "Informe por Curso");
+}
+
+// ── REPORTE INSTITUCIONAL ─────────────────────────────────────────────────────
+
+function imprimirReporteInstitucional() {
+  const hoyStr = new Date().toLocaleDateString("es-AR",{day:"2-digit",month:"long",year:"numeric"});
+  const anio   = new Date().getFullYear();
+  const dias   = parseInt(document.getElementById("dias-habiles")?.value)||190;
+
+  // ── Estadísticas generales
+  const totalAlumnos  = data.alumnos.length;
+  const totalAusencias= data.ausencias.length;
+  const totalInv      = data.intervenciones.length;
+  const criticos      = data.alumnos.filter(a=>estado(a.id)==="critico");
+  const advertencia   = data.alumnos.filter(a=>estado(a.id)==="advertencia");
+  const normales      = data.alumnos.filter(a=>estado(a.id)==="ok");
+
+  // ── Intervenciones por actor
+  const invPorActor = {};
+  ACTORES.forEach(a=>invPorActor[a.id]=0);
+  data.intervenciones.forEach(i=>{ if(invPorActor[i.actor]!==undefined) invPorActor[i.actor]++; });
+
+  // ── Intervenciones por tipo
+  const invPorTipo = {};
+  TIPO_INV.forEach(t=>invPorTipo[t.id]=0);
+  data.intervenciones.forEach(i=>{ if(invPorTipo[i.tipo]!==undefined) invPorTipo[i.tipo]++; });
+
+  // ── Intervenciones del directivo con familias — alumnos involucrados
+  const invDirectivo = data.intervenciones.filter(i=>i.actor==="directivo");
+  const alumnosDirectivo = [...new Set(invDirectivo.map(i=>i.alumnoId))].map(id=>{
+    const al=data.alumnos.find(a=>a.id===id);
+    return al?al.nombre+" ("+al.grado+")":"—";
+  });
+
+  // ── Alumnos con más inasistencias (top 10)
+  const ranking = [...data.alumnos]
+    .map(a=>({nombre:a.nombre,grado:a.grado,n:nAus(a.id),pct:getPct(a.id)}))
+    .filter(a=>a.n>0)
+    .sort((a,b)=>b.n-a.n)
+    .slice(0,10);
+
+  let html = `<div class="informe-print">
+
+    <!-- ENCABEZADO -->
+    <div style="text-align:center;border-bottom:2px solid #1a1a2e;padding-bottom:10px;margin-bottom:16px">
+      <div style="font-size:10pt;font-weight:bold;text-transform:uppercase;letter-spacing:1px">${escuela.nombreCompleto}</div>
+      <div style="font-size:9pt;color:#555;margin-top:2px">${escuela.subNota}</div>
+      <div style="font-size:13pt;font-weight:bold;margin-top:8px;letter-spacing:1px">REPORTE INSTITUCIONAL DE AUSENTISMO</div>
+      <div style="font-size:9pt;color:#777;margin-top:2px">Ciclo lectivo ${anio} · Emitido el ${hoyStr} · Días hábiles computados: ${dias}</div>
+    </div>
+
+    <!-- RESUMEN GENERAL -->
+    <div style="font-size:10pt;font-weight:bold;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #1a1a2e;padding-bottom:3px;margin-bottom:8px">Resumen general</div>
+    <table style="width:100%;font-size:9pt;border-collapse:collapse;margin-bottom:16px">
+      <tr>
+        <td style="padding:5px 8px;background:#f5f0e8;border:1px solid #ddd;font-weight:bold">Total alumnos/as</td>
+        <td style="padding:5px 8px;border:1px solid #ddd;font-weight:bold">${totalAlumnos}</td>
+        <td style="padding:5px 8px;background:#f5f0e8;border:1px solid #ddd;font-weight:bold">Total inasistencias registradas</td>
+        <td style="padding:5px 8px;border:1px solid #ddd;font-weight:bold">${totalAusencias}</td>
+      </tr>
+      <tr>
+        <td style="padding:5px 8px;background:#eafaf1;border:1px solid #ddd;color:#27ae60;font-weight:bold">🟢 Asistencia normal</td>
+        <td style="padding:5px 8px;border:1px solid #ddd;color:#27ae60;font-weight:bold">${normales.length} alumnos/as</td>
+        <td style="padding:5px 8px;background:#fef3e2;border:1px solid #ddd;color:#e67e22;font-weight:bold">🟡 En advertencia (≥10)</td>
+        <td style="padding:5px 8px;border:1px solid #ddd;color:#e67e22;font-weight:bold">${advertencia.length} alumnos/as</td>
+      </tr>
+      <tr>
+        <td style="padding:5px 8px;background:#fdecea;border:1px solid #ddd;color:#c0392b;font-weight:bold">🔴 Estado crítico (≥20)</td>
+        <td style="padding:5px 8px;border:1px solid #ddd;color:#c0392b;font-weight:bold">${criticos.length} alumnos/as</td>
+        <td style="padding:5px 8px;background:#f5f0e8;border:1px solid #ddd;font-weight:bold">Total intervenciones</td>
+        <td style="padding:5px 8px;border:1px solid #ddd;font-weight:bold">${totalInv}</td>
+      </tr>
+    </table>
+
+    <!-- INTERVENCIONES POR ACTOR -->
+    <div style="font-size:10pt;font-weight:bold;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #1a1a2e;padding-bottom:3px;margin-bottom:8px">Intervenciones por actor</div>
+    <table style="width:100%;font-size:9pt;border-collapse:collapse;margin-bottom:16px">
+      <thead><tr style="background:#1a1a2e;color:#fff"><th style="padding:5px 8px;text-align:left">Actor</th><th style="padding:5px 8px;text-align:center">Cantidad</th><th style="padding:5px 8px;text-align:left">Familias involucradas</th></tr></thead>
+      <tbody>
+        ${ACTORES.map((a,i)=>{
+          const n=invPorActor[a.id];
+          const familias=[...new Set(data.intervenciones.filter(inv=>inv.actor===a.id).map(inv=>inv.alumnoId))].length;
+          return`<tr style="background:${i%2===0?"#fff":"#f9f9f9"}"><td style="padding:4px 8px;border:1px solid #eee">${a.icon} ${a.label}</td><td style="padding:4px 8px;border:1px solid #eee;text-align:center;font-weight:bold">${n}</td><td style="padding:4px 8px;border:1px solid #eee;color:#555">${familias} familia${familias!==1?"s":""}</td></tr>`;
+        }).join("")}
+      </tbody>
+    </table>
+
+    <!-- INTERVENCIONES POR TIPO -->
+    <div style="font-size:10pt;font-weight:bold;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #1a1a2e;padding-bottom:3px;margin-bottom:8px">Intervenciones por tipo de acción</div>
+    <table style="width:100%;font-size:9pt;border-collapse:collapse;margin-bottom:16px">
+      <thead><tr style="background:#1a1a2e;color:#fff"><th style="padding:5px 8px;text-align:left">Tipo</th><th style="padding:5px 8px;text-align:center">Cantidad</th></tr></thead>
+      <tbody>
+        ${TIPO_INV.filter(t=>invPorTipo[t.id]>0).map((t,i)=>
+          `<tr style="background:${i%2===0?"#fff":"#f9f9f9"}"><td style="padding:4px 8px;border:1px solid #eee">${t.label}</td><td style="padding:4px 8px;border:1px solid #eee;text-align:center;font-weight:bold">${invPorTipo[t.id]}</td></tr>`
+        ).join("")}
+      </tbody>
+    </table>
+
+    <!-- TOP AUSENTISMO -->
+    ${ranking.length>0?`
+    <div style="font-size:10pt;font-weight:bold;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #1a1a2e;padding-bottom:3px;margin-bottom:8px">Alumnos/as con mayor ausentismo</div>
+    <table style="width:100%;font-size:9pt;border-collapse:collapse;margin-bottom:16px">
+      <thead><tr style="background:#1a1a2e;color:#fff"><th style="padding:5px 8px;text-align:left">Estudiante</th><th style="padding:5px 8px;text-align:left">Grado</th><th style="padding:5px 8px;text-align:center">Inasistencias</th><th style="padding:5px 8px;text-align:center">Porcentaje</th><th style="padding:5px 8px;text-align:center">Estado</th></tr></thead>
+      <tbody>
+        ${ranking.map((a,i)=>{
+          const est=a.n>=UMBRAL_CRIT?"critico":a.n>=UMBRAL_ADV?"advertencia":"ok";
+          const ec=estColor(est);
+          const estTxt=est==="critico"?"🔴 CRÍTICO":est==="advertencia"?"🟡 ADVERTENCIA":"🟢 NORMAL";
+          return`<tr style="background:${i%2===0?"#fff":"#f9f9f9"}"><td style="padding:4px 8px;border:1px solid #eee;font-weight:bold">${a.nombre}</td><td style="padding:4px 8px;border:1px solid #eee">${a.grado}</td><td style="padding:4px 8px;border:1px solid #eee;text-align:center;font-weight:bold;color:${ec}">${a.n}</td><td style="padding:4px 8px;border:1px solid #eee;text-align:center;color:${ec}">${a.pct.toFixed(1)}%</td><td style="padding:4px 8px;border:1px solid #eee;text-align:center;font-size:8pt;color:${ec}">${estTxt}</td></tr>`;
+        }).join("")}
+      </tbody>
+    </table>`:""}
+
+    <!-- FIRMA -->
+    <div style="margin-top:24px;display:flex;justify-content:flex-end">
+      <div style="text-align:center">
+        <div style="height:40px"></div>
+        <div style="border-top:1px solid #333;width:220px;padding-top:5px;font-size:9pt">Orientador/a Social · ${escuela.label}</div>
+      </div>
+    </div>
+  </div>`;
+
+  abrirParaImprimir(html, "Reporte Institucional");
+}
+
+// ── INFORME DE SEGUIMIENTO ────────────────────────────────────────────────────
+
+function imprimirInforme() {
+  const al = data.alumnos.find(a => a.id === alumnoLegajoId);
+  if (!al) return;
+
+  const aus   = ausenciasDe(al.id).sort((a,b) => a.fecha.localeCompare(b.fecha));
+  const inv   = intervencionesDe(al.id).sort((a,b) => a.fecha.localeCompare(b.fecha));
+  const est   = estado(al.id);
+  const ec    = estColor(est);
+  const estTxt= est==="critico"?"🔴 CRÍTICO":est==="advertencia"?"🟡 ADVERTENCIA":"🟢 NORMAL";
+  const dias  = parseInt(document.getElementById("dias-habiles")?.value)||190;
+  const pctTotal = dias>0?((aus.length/dias)*100).toFixed(1):null;
+  const hoyStr= new Date().toLocaleDateString("es-AR",{day:"2-digit",month:"long",year:"numeric"});
+  const anio  = new Date().getFullYear();
+  const meses = ausPorMes(al.id);
+
+  // ── ENCABEZADO
+  let html = `<div class="informe-print">
+    <div style="text-align:center;border-bottom:2px solid #1a1a2e;padding-bottom:10px;margin-bottom:14px">
+      <div style="font-size:10pt;font-weight:bold;text-transform:uppercase;letter-spacing:1px">${escuela.nombreCompleto}</div>
+      <div style="font-size:9pt;color:#555;margin-top:2px">${escuela.subNota}</div>
+      <div style="font-size:13pt;font-weight:bold;margin-top:8px;letter-spacing:1px">INFORME DE SEGUIMIENTO DE ASISTENCIA</div>
+      <div style="font-size:9pt;color:#777;margin-top:2px">Ciclo lectivo ${anio} · Emitido el ${hoyStr}</div>
+    </div>
+
+    <!-- DATOS DEL ESTUDIANTE -->
+    <table style="width:100%;font-size:10pt;margin-bottom:14px;border-collapse:collapse">
+      <tr>
+        <td style="padding:4px 8px;background:#f5f0e8;border:1px solid #ddd;font-weight:bold;width:140px">Estudiante</td>
+        <td style="padding:4px 8px;border:1px solid #ddd">${al.nombre}</td>
+        <td style="padding:4px 8px;background:#f5f0e8;border:1px solid #ddd;font-weight:bold;width:60px">Grado</td>
+        <td style="padding:4px 8px;border:1px solid #ddd;width:80px">${al.grado}</td>
+      </tr>
+      <tr>
+        <td style="padding:4px 8px;background:#f5f0e8;border:1px solid #ddd;font-weight:bold">Total inasistencias</td>
+        <td style="padding:4px 8px;border:1px solid #ddd;font-weight:bold;color:${ec}">${aus.length} días${pctTotal?" ("+pctTotal+"% sobre "+dias+" días hábiles)":""}</td>
+        <td style="padding:4px 8px;background:#f5f0e8;border:1px solid #ddd;font-weight:bold">Estado</td>
+        <td style="padding:4px 8px;border:1px solid #ddd;font-weight:bold;color:${ec}">${estTxt}</td>
+      </tr>
+    </table>`;
+
+  // ── EVOLUCIÓN MENSUAL
+  if (meses.length > 0) {
+    html += `<div style="font-size:10pt;font-weight:bold;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #1a1a2e;padding-bottom:3px;margin-bottom:8px">Evolución mensual</div>
+    <table style="width:100%;font-size:9pt;border-collapse:collapse;margin-bottom:14px">
+      <thead>
+        <tr style="background:#1a1a2e;color:#fff">
+          <th style="padding:5px 8px;text-align:left">Mes</th>
+          <th style="padding:5px 8px;text-align:center">Días hábiles</th>
+          <th style="padding:5px 8px;text-align:center">Inasistencias</th>
+          <th style="padding:5px 8px;text-align:center">Porcentaje</th>
+          <th style="padding:5px 8px;text-align:center">Tendencia</th>
+        </tr>
+      </thead>
+      <tbody>`;
+    meses.forEach(([key,n],idx)=>{
+      const[y,m]=key.split("-");
+      const nomMes=MESES[parseInt(m)-1]+" "+y;
+      const dN=parseInt(data.diasHabilesMes[key])||0;
+      const pct=dN>0?((n/dN)*100).toFixed(1):null;
+      const color=pct===null?"#444":parseFloat(pct)>=25?"#c0392b":parseFloat(pct)>=20?"#e67e22":parseFloat(pct)>=15?"#f39c12":"#27ae60";
+      const prev=idx>0?meses[idx-1][1]:null;
+      const prevD=idx>0?(parseInt(data.diasHabilesMes[meses[idx-1][0]])||0):0;
+      const prevPct=prevD>0?((prev/prevD)*100):null;
+      const currPct=pct!==null?parseFloat(pct):null;
+      let flecha="—";
+      if(currPct!==null&&prevPct!==null){flecha=currPct<prevPct?"📉 Mejora":currPct>prevPct?"📈 Empeora":"➡️ Estable";}
+      html+=`<tr style="background:${idx%2===0?"#fff":"#f9f9f9"}">
+        <td style="padding:4px 8px;border:1px solid #eee">${nomMes}</td>
+        <td style="padding:4px 8px;border:1px solid #eee;text-align:center">${dN||"—"}</td>
+        <td style="padding:4px 8px;border:1px solid #eee;text-align:center;font-weight:bold">${n}</td>
+        <td style="padding:4px 8px;border:1px solid #eee;text-align:center;font-weight:bold;color:${color}">${pct?pct+"%":"—"}</td>
+        <td style="padding:4px 8px;border:1px solid #eee;text-align:center;font-size:9pt">${flecha}</td>
+      </tr>`;
+    });
+    html+=`</tbody></table>`;
+  }
+
+  // ── DETALLE DE AUSENCIAS
+  html+=`<div style="font-size:10pt;font-weight:bold;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #1a1a2e;padding-bottom:3px;margin-bottom:8px">Detalle de ausencias (${aus.length})</div>`;
+  if(aus.length===0){html+=`<p style="font-size:9pt;color:#888;margin-bottom:14px">Sin ausencias registradas.</p>`;}
+  else{
+    html+=`<table style="width:100%;font-size:9pt;border-collapse:collapse;margin-bottom:14px">
+      <thead><tr style="background:#1a1a2e;color:#fff"><th style="padding:4px 8px;text-align:left">Fecha</th><th style="padding:4px 8px;text-align:left">Motivo</th><th style="padding:4px 8px;text-align:left">Observación</th></tr></thead>
+      <tbody>`;
+    aus.forEach((a,i)=>{
+      const m=getMot(a.motivo);
+      html+=`<tr style="background:${i%2===0?"#fff":"#f9f9f9"}"><td style="padding:3px 8px;border:1px solid #eee">${fmtF(a.fecha)}</td><td style="padding:3px 8px;border:1px solid #eee;color:${m.color}">${m.label}</td><td style="padding:3px 8px;border:1px solid #eee;color:#555">${a.observacion||"—"}</td></tr>`;
+    });
+    html+=`</tbody></table>`;
+  }
+
+  // ── INTERVENCIONES
+  html+=`<div style="font-size:10pt;font-weight:bold;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #1a1a2e;padding-bottom:3px;margin-bottom:8px">Intervenciones realizadas (${inv.length})</div>`;
+  if(inv.length===0){html+=`<p style="font-size:9pt;color:#888;margin-bottom:14px">Sin intervenciones registradas.</p>`;}
+  else{
+    html+=`<table style="width:100%;font-size:9pt;border-collapse:collapse;margin-bottom:14px">
+      <thead><tr style="background:#1a1a2e;color:#fff"><th style="padding:4px 8px;text-align:left">Fecha</th><th style="padding:4px 8px;text-align:left">Actor</th><th style="padding:4px 8px;text-align:left">Tipo</th><th style="padding:4px 8px;text-align:left">Descripción</th></tr></thead>
+      <tbody>`;
+    inv.forEach((i,idx)=>{
+      const actor=getActor(i.actor),tipo=getTipo(i.tipo);
+      html+=`<tr style="background:${idx%2===0?"#fff":"#f9f9f9"}"><td style="padding:3px 8px;border:1px solid #eee">${fmtF(i.fecha)}</td><td style="padding:3px 8px;border:1px solid #eee">${actor.icon} ${actor.label}</td><td style="padding:3px 8px;border:1px solid #eee">${tipo.label}</td><td style="padding:3px 8px;border:1px solid #eee;color:#444">${i.descripcion}</td></tr>`;
+    });
+    html+=`</tbody></table>`;
+  }
+
+  // ── FIRMA
+  html+=`<div style="margin-top:30px;display:flex;justify-content:flex-end">
+    <div style="text-align:center">
+      <div style="height:40px"></div>
+      <div style="border-top:1px solid #333;width:220px;padding-top:5px;font-size:9pt">Orientador/a Social · ${escuela.label}</div>
+    </div>
+  </div>
+  </div>`;
+
+  document.getElementById("print-area").innerHTML = html;
+  abrirParaImprimir(html, "Informe de Seguimiento");
+}
+
+
+// ── INGRESO TARDÍO ────────────────────────────────────────────────────────────
+
+function abrirIngresoTardio() {
+  const al = data.alumnos.find(a => a.id === alumnoLegajoId);
+  if (!al) return;
+  const desde = (data.inscripcionDesde||{})[al.id] || "";
+  const fecha = prompt(
+    "Ingreso tardío — " + al.nombre + "\n\n" +
+    "Ingresá la fecha desde la cual se cuentan sus inasistencias (AAAA-MM-DD):\n" +
+    (desde ? "Fecha actual: " + desde : "Sin fecha registrada — actualmente se cuentan todas"),
+    desde || hoy()
+  );
+  if (fecha === null) return; // canceló
+  if (!data.inscripcionDesde) data.inscripcionDesde = {};
+  if (fecha.trim() === "" || fecha === "borrar") {
+    delete data.inscripcionDesde[al.id];
+    toast("✓ Ingreso tardío eliminado — se cuentan todas las inasistencias");
+  } else if (/^\d{4}-\d{2}-\d{2}$/.test(fecha.trim())) {
+    data.inscripcionDesde[al.id] = fecha.trim();
+    toast("✓ Ingreso tardío registrado desde " + fmtF(fecha.trim()));
+  } else {
+    toast("❌ Formato inválido. Usá AAAA-MM-DD");
+    return;
+  }
+  guardarData();
+  renderTabla();
+  renderLegajo();
+  actualizarBotonIngresoTardio();
+}
+
+function actualizarBotonIngresoTardio() {
+  const btn = document.getElementById("btn-ingreso-tardio");
+  if (!btn || !alumnoLegajoId) return;
+  const desde = (data.inscripcionDesde||{})[alumnoLegajoId];
+  if (desde) {
+    btn.textContent = "📅 Inscripto desde " + fmtF(desde);
+    btn.style.background = "#1abc9c";
+    btn.title = "Inasistencias anteriores a esta fecha no se computan. Tocá para modificar o borrar.";
+  } else {
+    btn.textContent = "📅 Ingreso tardío";
+    btn.style.background = "#7f8c8d";
+    btn.title = "Registrar que el alumno/a ingresó con el ciclo ya comenzado";
+  }
+}
+
+
+// ── EVOLUCIÓN POR GRADO ───────────────────────────────────────────────────────
+
+function abrirEvolucionGrados() {
+  const sel = document.getElementById("sel-evol-grado");
+  sel.innerHTML = "";
+  escuela.grados.forEach(g => {
+    if (data.alumnos.some(a => a.grado === g)) {
+      const o = document.createElement("option");
+      o.value = o.textContent = g;
+      sel.appendChild(o);
+    }
+  });
+  renderEvolucionGrado();
+  document.getElementById("modal-evolucion-grados").style.display = "flex";
+}
+
+function renderEvolucionGrado() {
+  const grado = document.getElementById("sel-evol-grado")?.value;
+  if (!grado) return;
+  const el = document.getElementById("evol-grado-contenido");
+  if (!el) return;
+  el.innerHTML = buildEvolucionGradoHTML(grado, false);
+}
+
+function buildEvolucionGradoHTML(grado, paraPrint) {
+  const alumnos = data.alumnos.filter(a => a.grado === grado);
+  if (alumnos.length === 0) return '<p style="color:#bbb;text-align:center;padding:20px">Sin alumnos en este grado.</p>';
+
+  // Recolectar todos los meses con ausencias en este grado
+  const mesesSet = new Set();
+  alumnos.forEach(al => {
+    ausenciasDe(al.id).forEach(a => mesesSet.add(a.fecha.slice(0,7)));
+  });
+  const meses = [...mesesSet].sort();
+  if (meses.length === 0) return '<p style="color:#bbb;text-align:center;padding:20px">Sin ausencias registradas.</p>';
+
+  const fs = paraPrint ? "8pt" : "12px";
+  const fsh = paraPrint ? "9pt" : "13px";
+
+  // Encabezado
+  let html = `<div style="overflow-x:auto">
+  <table style="width:100%;border-collapse:collapse;font-size:${fs}">
+    <thead>
+      <tr style="background:#1a1a2e;color:#fff">
+        <th style="padding:6px 10px;text-align:left;min-width:160px">Estudiante</th>`;
+
+  meses.forEach(key => {
+    const [y, m] = key.split("-");
+    const nomMes = MESES[parseInt(m)-1].slice(0,3) + " " + y.slice(2);
+    const diasHab = diasHabilesParaAlumno(key, alumnos[0]?.id) || "?";
+    html += `<th style="padding:6px 8px;text-align:center;min-width:80px">${nomMes}<br><span style="font-size:9px;opacity:0.7">${diasHab} días</span></th>`;
+  });
+  html += `<th style="padding:6px 8px;text-align:center;min-width:70px">Total</th>
+      </tr>
+    </thead>
+    <tbody>`;
+
+  // Fila por alumno
+  const alumnosOrdenados = [...alumnos].sort((a,b) => nAus(b.id) - nAus(a.id));
+  alumnosOrdenados.forEach((al, i) => {
+    const est = estado(al.id);
+    const ec = estColor(est);
+    html += `<tr style="background:${i%2===0?"#fff":"#f9f9f9"}">
+      <td style="padding:5px 10px;border:1px solid #eee;font-weight:bold;font-size:${fsh}">${al.nombre}</td>`;
+
+    meses.forEach(key => {
+      const nMes = ausenciasDe(al.id).filter(a => a.fecha.startsWith(key)).length;
+      const diasHab = diasHabilesParaAlumno(key, al.id);
+      const pct = diasHab ? ((nMes/diasHab)*100).toFixed(0) : null;
+      const color = nMes === 0 ? "#27ae60" : pct !== null && parseFloat(pct) >= 25 ? "#c0392b" : pct !== null && parseFloat(pct) >= 20 ? "#e67e22" : pct !== null && parseFloat(pct) >= 15 ? "#f39c12" : "#444";
+      const bg = nMes === 0 ? "#eafaf1" : pct !== null && parseFloat(pct) >= 20 ? "#fdecea" : "#fff";
+      html += `<td style="padding:5px 8px;border:1px solid #eee;text-align:center;background:${bg}">
+        <span style="font-weight:bold;color:${color};font-size:${fsh}">${nMes}</span>
+        ${pct!==null?`<span style="font-size:9px;color:${color};display:block">${pct}%</span>`:""}
+      </td>`;
+    });
+
+    const totalAl = nAus(al.id);
+    html += `<td style="padding:5px 8px;border:1px solid #eee;text-align:center;font-weight:bold;color:${ec};font-size:${fsh}">${totalAl}</td>
+    </tr>`;
+  });
+
+  // Fila de totales del grado
+  html += `<tr style="background:#2c3e50;color:#fff;font-weight:bold">
+    <td style="padding:5px 10px;border:1px solid #34495e">Promedio grado</td>`;
+  meses.forEach(key => {
+    const totalMes = alumnos.reduce((s,al) => s + ausenciasDe(al.id).filter(a=>a.fecha.startsWith(key)).length, 0);
+    const prom = (totalMes / alumnos.length).toFixed(1);
+    const diasHab = diasHabilesParaAlumno(key, alumnos[0]?.id);
+    const pct = diasHab ? ((parseFloat(prom)/diasHab)*100).toFixed(0) : null;
+    html += `<td style="padding:5px 8px;border:1px solid #34495e;text-align:center">${prom}${pct?`<span style="font-size:9px;display:block">${pct}%</span>`:""}
+    </td>`;
+  });
+  const promTotal = (alumnos.reduce((s,al)=>s+nAus(al.id),0)/alumnos.length).toFixed(1);
+  html += `<td style="padding:5px 8px;border:1px solid #34495e;text-align:center">${promTotal}</td></tr>`;
+
+  html += `</tbody></table></div>`;
+
+  // Leyenda de colores
+  html += `<div style="margin-top:8px;font-size:11px;color:#888;display:flex;gap:12px;flex-wrap:wrap">
+    <span><span style="color:#27ae60">■</span> 0 faltas</span>
+    <span><span style="color:#444">■</span> &lt;15%</span>
+    <span><span style="color:#f39c12">■</span> 15-20%</span>
+    <span><span style="color:#e67e22">■</span> 20-25%</span>
+    <span><span style="color:#c0392b">■</span> &gt;25%</span>
+  </div>`;
+
+  return html;
+}
+
+function imprimirEvolucionGrados() {
+  const grado = document.getElementById("sel-evol-grado")?.value;
+  if (!grado) return;
+  const hoyStr = new Date().toLocaleDateString("es-AR",{day:"2-digit",month:"long",year:"numeric"});
+  const anio = new Date().getFullYear();
+  const html = `<div class="informe-print">
+    <div style="text-align:center;border-bottom:2px solid #1a1a2e;padding-bottom:10px;margin-bottom:16px">
+      <div style="font-size:10pt;font-weight:bold;text-transform:uppercase;letter-spacing:1px">${escuela.nombreCompleto}</div>
+      <div style="font-size:9pt;color:#555;margin-top:2px">${escuela.subNota}</div>
+      <div style="font-size:13pt;font-weight:bold;margin-top:8px">EVOLUCIÓN MENSUAL DE AUSENTISMO — ${grado}</div>
+      <div style="font-size:9pt;color:#777;margin-top:2px">Ciclo lectivo ${anio} · Emitido el ${hoyStr}</div>
+    </div>
+    ${buildEvolucionGradoHTML(grado, true)}
+    <div style="margin-top:24px;display:flex;justify-content:flex-end">
+      <div style="text-align:center"><div style="height:40px"></div>
+      <div style="border-top:1px solid #333;width:220px;padding-top:5px;font-size:9pt">Orientador/a Social · ${escuela.label}</div></div>
+    </div>
+  </div>`;
+  abrirParaImprimir(html, "Evolución por Grado");
+}
+
+
+// ── PANEL ALERTAS COLAPSABLE ──────────────────────────────────────────────────
+
+let alertasExpandidas = false;
+
+function expandirAlertas() {
+  alertasExpandidas = true;
+  const lista = document.getElementById("lista-alertas");
+  if (lista) { lista.style.maxHeight = "none"; lista.style.overflowY = "visible"; }
+  document.getElementById("alertas-btn-expandir")?.style.setProperty("display","none");
+  document.getElementById("alertas-btn-expandir-abajo")?.style.setProperty("display","none");
+  document.getElementById("alertas-btn-contraer")?.style.setProperty("display","inline-block");
+  document.getElementById("alertas-btn-contraer-abajo")?.style.setProperty("display","inline-block");
+}
+
+function contraerAlertas() {
+  alertasExpandidas = false;
+  const lista = document.getElementById("lista-alertas");
+  if (lista) { lista.style.maxHeight = "260px"; lista.style.overflowY = "auto"; }
+  document.getElementById("alertas-btn-contraer")?.style.setProperty("display","none");
+  document.getElementById("alertas-btn-contraer-abajo")?.style.setProperty("display","none");
+  document.getElementById("alertas-btn-expandir")?.style.setProperty("display","inline-block");
+  document.getElementById("alertas-btn-expandir-abajo")?.style.setProperty("display","inline-block");
+}
+
+function aplicarLimiteAlertas() {
+  const lista = document.getElementById("lista-alertas");
+  if (!lista) return;
+  const items = lista.children.length;
+  if (items > 5) {
+    if (!alertasExpandidas) {
+      lista.style.maxHeight = "260px";
+      lista.style.overflowY = "auto";
+    }
+    document.getElementById("alertas-btn-expandir")?.style.setProperty("display", alertasExpandidas?"none":"inline-block");
+    document.getElementById("alertas-btn-expandir-abajo")?.style.setProperty("display", alertasExpandidas?"none":"inline-block");
+    document.getElementById("alertas-btn-contraer")?.style.setProperty("display", alertasExpandidas?"inline-block":"none");
+    document.getElementById("alertas-btn-contraer-abajo")?.style.setProperty("display", alertasExpandidas?"inline-block":"none");
+    document.getElementById("alertas-btn-abajo")?.style.setProperty("display","flex");
+  } else {
+    lista.style.maxHeight = "none";
+    lista.style.overflowY = "visible";
+    document.getElementById("alertas-btn-expandir")?.style.setProperty("display","none");
+    document.getElementById("alertas-btn-expandir-abajo")?.style.setProperty("display","none");
+    document.getElementById("alertas-btn-contraer")?.style.setProperty("display","none");
+    document.getElementById("alertas-btn-contraer-abajo")?.style.setProperty("display","none");
+    document.getElementById("alertas-btn-abajo")?.style.setProperty("display","none");
+  }
+}
+
+// ── INTERVENCIONES GRUPALES ───────────────────────────────────────────────────
+
+function abrirIntervencionGrupal() {
+  // Poblar grados con alumnos
+  const sel = document.getElementById("f-grp-grado");
+  if (!sel) return;
+  sel.innerHTML = '<option value="">— Seleccionar grado —</option>';
+  escuela.grados.forEach(g => {
+    if (data.alumnos.some(a=>a.grado===g)) {
+      const o=document.createElement("option"); o.value=o.textContent=g; sel.appendChild(o);
+    }
+  });
+  document.getElementById("f-grp-fecha").value = hoy();
+  document.getElementById("f-grp-obs").value = "";
+  document.getElementById("f-grp-tipo").value = "reunion_padres_eoe";
+  document.getElementById("modal-intervencion-grupal").style.display = "flex";
+}
+
+function guardarIntervencionGrupal() {
+  const grado = document.getElementById("f-grp-grado").value;
+  const tipo  = document.getElementById("f-grp-tipo").value;
+  const fecha = document.getElementById("f-grp-fecha").value;
+  const obs   = document.getElementById("f-grp-obs").value.trim();
+  if (!grado || !fecha) { toast("Completá el grado y la fecha"); return; }
+
+  if (!data.intervencionesGrupales) data.intervencionesGrupales = [];
+  data.intervencionesGrupales.push({ id:uid(), grado, tipo, fecha, descripcion:obs, actor:"eoe" });
+  guardarData();
+  cerrarModal("modal-intervencion-grupal");
+  toast("✓ Intervención grupal registrada");
+}
+
+// ── ANÁLISIS DE IMPACTO PRE/POST INTERVENCIÓN ─────────────────────────────────
+
+const INTERVENCIONES_VALIDAS_IMPACTO = [
+  "reunion_eoe_familia","reunion_docente_familia","reunion_directivo_familia",
+  "entrevista","visita","citacion"
+];
+// También considerar válidas si la descripción indica una reunión concretada
+function esIntervencionValida(inv) {
+  if (INTERVENCIONES_VALIDAS_IMPACTO.includes(inv.tipo)) return true;
+  // Llamado respondido o conversación por mensaje también cuentan
+  const desc = (inv.descripcion||"").toLowerCase();
+  if (inv.tipo==="llamado" && (desc.includes("establecida") || desc.includes("conversación"))) return true;
+  return false;
+}
+
+function renderImpacto(alumnoId) {
+  const el = document.getElementById("leg-impacto");
+  if (!el) return;
+  const al = data.alumnos.find(a=>a.id===alumnoId);
+  if (!al) return;
+
+  // Intervenciones válidas del alumno ordenadas por fecha
+  const invValidas = data.intervenciones
+    .filter(i => i.alumnoId===alumnoId && esIntervencionValida(i))
+    .sort((a,b) => a.fecha.localeCompare(b.fecha));
+
+  if (invValidas.length === 0) {
+    // Mostrar qué intervenciones SÍ tiene para diagnóstico
+    const todasInv = data.intervenciones.filter(i=>i.alumnoId===alumnoId);
+    const diagHTML = todasInv.length > 0
+      ? `<div style="margin-top:8px;font-size:11px;color:#aaa;text-align:left;background:#fafafa;border-radius:6px;padding:8px 12px">
+          <b>Intervenciones registradas:</b><br>
+          ${todasInv.map(i=>`• ${fmtF(i.fecha)} — tipo: <b>${i.tipo}</b> — ${i.descripcion||"sin descripción"}`).join("<br>")}
+        </div>`
+      : "";
+    el.innerHTML = `<div style="text-align:center;padding:16px;color:#bbb;font-size:14px">
+      Sin intervenciones válidas encontradas.<br>
+      <span style="font-size:12px">(Se analizan: reuniones, entrevistas, visitas, citaciones, llamados establecidos)</span>
+      ${diagHTML}
+    </div>`;
+    return;
+  }
+
+  const todasAus = ausenciasDe(alumnoId).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  const VENTANA = 30; // días calendario a analizar antes y después
+
+  function ausEnRango(desde, hasta) {
+    return todasAus.filter(a => a.fecha >= desde && a.fecha <= hasta);
+  }
+
+  function diasHabilesEnRango(desde, hasta) {
+    // Cuenta dia a dia los dias habiles reales:
+    // - Si el mes no tiene entrada en diasHabilesMes → no hubo clases ese mes → se ignora
+    // - Si el dia esta en diasSinClases del grado → se ignora
+    // - Si no → cuenta como dia habil
+    const dhMes = data.diasHabilesMes || {};
+    const dsc = (data.diasSinClases || []);
+    let count = 0;
+    const cur = new Date(desde + "T12:00:00");
+    const end = hasta;
+    while (cur.toISOString().split("T")[0] <= end) {
+      const dow = cur.getDay();
+      if (dow !== 0 && dow !== 6) {
+        const f = cur.toISOString().split("T")[0];
+        const anio = cur.getFullYear();
+        const mes  = String(cur.getMonth()+1).padStart(2,"0");
+        const keyMes   = anio+"-"+mes;
+        const keyGrado = keyMes+"-"+al.grado;
+        // Si el mes no tiene datos → sin clases (ej: febrero antes del inicio del ciclo)
+        if (dhMes[keyGrado] === undefined && dhMes[keyMes] === undefined) {
+          cur.setDate(cur.getDate()+1);
+          continue;
+        }
+        // Si es dia sin clases para este grado o para todos → no cuenta
+        const esDSC = dsc.some(d => d.fecha === f &&
+          (d.alcance === "todos" || d.grado === al.grado));
+        if (!esDSC) count++;
+      }
+      cur.setDate(cur.getDate()+1);
+    }
+    return count;
+  }
+
+  function sumarDias(fecha, n) {
+    const d = new Date(fecha+"T12:00:00");
+    d.setDate(d.getDate()+n);
+    return d.toISOString().split("T")[0];
+  }
+
+  let html = `<div style="font-size:12px;color:#555;background:#f5f0e8;border-radius:6px;padding:8px 12px;margin-bottom:12px">
+    📊 Muestra el promedio de inasistencias en los <b>30 días hábiles</b> antes y después de cada intervención válida.
+    Solo se consideran reuniones, entrevistas, visitas y citaciones.
+  </div>`;
+
+  invValidas.forEach((inv, idx) => {
+    const tipo = getTipo(inv.tipo);
+    const actor = getActor(inv.actor);
+
+    const antesDesde = sumarDias(inv.fecha, -VENTANA);
+    const antesHasta = sumarDias(inv.fecha, -1);
+    const despuesDesde = sumarDias(inv.fecha, 1);
+    const despuesHasta = sumarDias(inv.fecha, VENTANA);
+    const hoyStr = hoy();
+
+    const ausAntes   = ausEnRango(antesDesde, antesHasta);
+    const despuesHastaEfectivo = despuesHasta < hoyStr ? despuesHasta : hoyStr;
+    const ausDespues = ausEnRango(despuesDesde, despuesHastaEfectivo);
+
+    const diasAntes   = diasHabilesEnRango(antesDesde, antesHasta);
+    const diasDespues = diasHabilesEnRango(despuesDesde, despuesHastaEfectivo);
+
+    const promAntes   = diasAntes > 0 ? (ausAntes.length / diasAntes * 100).toFixed(1) : null;
+    const promDespues = diasDespues > 0 ? (ausDespues.length / diasDespues * 100).toFixed(1) : null;
+
+    // Calcular cambio
+    let cambioHTML = "";
+    if (promAntes !== null && promDespues !== null) {
+      const diff = parseFloat(promDespues) - parseFloat(promAntes);
+      const pctCambio = promAntes > 0 ? Math.abs(diff/parseFloat(promAntes)*100).toFixed(0) : null;
+      if (diff < -2) {
+        cambioHTML = `<span style="color:#27ae60;font-weight:bold">↓ ${Math.abs(diff).toFixed(1)}pp${pctCambio?" ("+pctCambio+"% mejora)":""}</span>`;
+      } else if (diff > 2) {
+        cambioHTML = `<span style="color:#c0392b;font-weight:bold">↑ ${diff.toFixed(1)}pp${pctCambio?" ("+pctCambio+"% empeora)":""}</span>`;
+      } else {
+        cambioHTML = `<span style="color:#888;font-weight:bold">➡ Sin cambio significativo</span>`;
+      }
+    } else if (promDespues === null) {
+      cambioHTML = `<span style="color:#aaa;font-size:11px">Aún no hay 30 días desde la intervención</span>`;
+    }
+
+    const insufAntes = diasAntes < 5;
+    const insufDespues = diasDespues < 5 && despuesHastaEfectivo === despuesHasta;
+
+    html += `<div style="border:1px solid #ddd;border-radius:8px;padding:12px 14px;margin-bottom:10px;background:#fff">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+        <span style="font-size:18px">${actor.icon}</span>
+        <div>
+          <div style="font-weight:bold;font-size:13px">${tipo.label}</div>
+          <div style="font-size:11px;color:#888">${fmtF(inv.fecha)} · ${actor.label}${inv.descripcion?" · "+inv.descripcion:""}</div>
+        </div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px">
+        <thead>
+          <tr style="background:#f5f0e8">
+            <th style="padding:5px 8px;text-align:left;border:1px solid #eee">Período</th>
+            <th style="padding:5px 8px;text-align:center;border:1px solid #eee">Días hábiles</th>
+            <th style="padding:5px 8px;text-align:center;border:1px solid #eee">Inasistencias</th>
+            <th style="padding:5px 8px;text-align:center;border:1px solid #eee">% ausentismo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:5px 8px;border:1px solid #eee;color:#555">30 días antes</td>
+            <td style="padding:5px 8px;border:1px solid #eee;text-align:center">${diasAntes}</td>
+            <td style="padding:5px 8px;border:1px solid #eee;text-align:center;font-weight:bold;color:${ausAntes.length>0?"#c0392b":"#27ae60"}">${ausAntes.length}</td>
+            <td style="padding:5px 8px;border:1px solid #eee;text-align:center;font-weight:bold;color:${promAntes!==null&&parseFloat(promAntes)>=20?"#c0392b":"#444"}">
+              ${insufAntes?"<span style='color:#bbb;font-size:11px'>Insuf. datos</span>":promAntes!==null?promAntes+"%":"—"}
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:5px 8px;border:1px solid #eee;color:#555">30 días después</td>
+            <td style="padding:5px 8px;border:1px solid #eee;text-align:center">${diasDespues}</td>
+            <td style="padding:5px 8px;border:1px solid #eee;text-align:center;font-weight:bold;color:${ausDespues.length>0?"#c0392b":"#27ae60"}">${ausDespues.length}</td>
+            <td style="padding:5px 8px;border:1px solid #eee;text-align:center;font-weight:bold;color:${promDespues!==null&&parseFloat(promDespues)>=20?"#c0392b":"#444"}">
+              ${insufDespues?"<span style='color:#bbb;font-size:11px'>Insuf. datos</span>":promDespues!==null?promDespues+"%":"⏳ En curso"}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      ${cambioHTML?`<div style="margin-top:8px;font-size:13px">${cambioHTML}</div>`:""}
+    </div>`;
+  });
+
+  // Si hay múltiples intervenciones, mostrar tendencia general
+  if (invValidas.length > 1) {
+    html += `<div style="background:#1a1a2e;color:#f5f0e8;border-radius:8px;padding:10px 14px;font-size:12px;margin-top:4px">
+      <b>${invValidas.length} intervenciones analizadas</b> · Las fechas de intervención son: 
+      ${invValidas.map(i=>fmtF(i.fecha)+" ("+getTipo(i.tipo).label+")").join(" · ")}
+    </div>`;
+  }
+
+  el.innerHTML = html;
+}
+
+function cerrarModal(id){document.getElementById(id).style.display="none";}
+function cerrarTodosModales(){["modal-alumno","modal-ausencia","modal-intervencion","modal-legajo","modal-baja","modal-importar","modal-comparativo","modal-comp-secciones","modal-dias-sin-clases","modal-preview","modal-seguimiento","modal-evolucion-grados","modal-intervencion-grupal"].forEach(id=>cerrarModal(id));}
+function cerrarSiOverlay(e,id){if(e.target===e.currentTarget)cerrarModal(id);}
+
+initSeleccion();
+</script>
+
+
+</body></html>
